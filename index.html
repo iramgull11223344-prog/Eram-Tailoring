@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FAF9F6">
+<meta name="description" content="نەخش و بەرگدرووی ئیرەم — نەخشەکان هەڵبژێرە، ڕەنگی داوەکان دیاری بکە و داواکاری بە واتساپ بنێرە.">
+<title>نەخش و بەرگدرووی ئیرەم</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ivory:#FAF9F6; --white:#FFFFFF; --line:#E7E2D8; --ink:#18181B; --muted:#77736B;
+    --gold:#B69148; --gold-ink:#8A6A27; --danger:#A33A3A; --sand:#EFECE4;
+    --radius:2px;
+    --font:'Vazirmatn', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{margin:0;background:var(--ivory);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased}
+  body.no-scroll{overflow:hidden}
+  button,input,textarea{font:inherit;color:inherit}
+  h1,h2,h3,p{margin:0}
+  [hidden]{display:none !important}
+  a{color:inherit}
+
+  /* ---------- Header / hero ---------- */
+  .header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
+  .header-inner{max-width:1180px;margin:0 auto;padding:14px 20px;text-align:center}
+  .brand{font-size:19px;font-weight:600}
+  .hero{text-align:center;padding:56px 20px 40px}
+  .rule{width:36px;height:1px;background:var(--gold);margin:0 auto 20px}
+  .hero h1{font-size:clamp(26px,5vw,38px);font-weight:500;line-height:1.4}
+  .hero p{margin:12px auto 0;max-width:460px;color:var(--muted);font-size:15px}
+
+  /* ---------- Gallery ---------- */
+  .wrap{max-width:1180px;margin:0 auto;padding:0 16px 80px;min-height:320px}
+  /* flex (not grid) so that 1–3 designs sit centred instead of hugging one side */
+  .grid{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+  .grid > *{flex:0 0 calc(50% - 7px);min-width:0}
+  @media(min-width:760px){.grid{gap:24px}.grid > *{flex-basis:calc((100% - 48px) / 3)}}
+  @media(min-width:1040px){.grid > *{flex-basis:calc((100% - 72px) / 4)}}
+  .card{display:flex;flex-direction:column;text-align:start;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:0;cursor:pointer;overflow:hidden;transition:border-color .25s,box-shadow .25s}
+  .card:hover{border-color:var(--gold);box-shadow:0 10px 30px rgba(24,24,27,.06)}
+  .card:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .card .media{aspect-ratio:4/5;background:var(--sand);overflow:hidden;width:100%}
+  .card .media img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .7s ease}
+  .card:hover .media img{transform:scale(1.035)}
+  .card .body{padding:14px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .card h3{font-size:15.5px;font-weight:500;line-height:1.55;word-break:break-word}
+  .price{font-size:14.5px;font-weight:500}
+  .price small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+  .badges{display:flex;flex-wrap:wrap;gap:6px}
+  .badge{font-size:11.5px;padding:1px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:var(--ivory)}
+  .cta{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);font-size:13px;font-weight:500;display:flex;justify-content:space-between;align-items:center;transition:color .2s}
+  .card:hover .cta{color:var(--gold-ink)}
+
+  .skeleton{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  .skeleton .media,.skeleton .line{background:var(--sand);animation:pulse 1.4s ease infinite}
+  .skeleton .media{aspect-ratio:4/5}
+  .skeleton .sk-body{padding:14px;display:flex;flex-direction:column;gap:10px}
+  .skeleton .line{height:12px;border-radius:2px}
+  .skeleton .line.s{width:55%}
+  @keyframes pulse{50%{opacity:.5}}
+
+  .state{max-width:520px;margin:30px auto;text-align:center;padding:48px 24px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);color:var(--muted)}
+  .state .rule{margin-bottom:18px}
+  .state p{font-size:16px;line-height:2;color:var(--ink)}
+
+  .footer{border-top:1px solid var(--line);background:#fff;text-align:center;padding:36px 20px 44px;color:var(--muted);font-size:13.5px}
+  .footer .rule{margin-bottom:14px}
+  .footer b{display:block;color:var(--ink);font-size:16px;font-weight:600;margin-bottom:4px}
+  .footer a{display:inline-block;margin-top:8px;text-decoration:none;border-bottom:1px solid var(--gold);color:var(--ink);padding-bottom:1px}
+  .footer a:hover{color:var(--gold-ink)}
+
+  /* ---------- Buttons / inputs ---------- */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:8px 26px;border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:var(--radius);cursor:pointer;font-weight:500;text-decoration:none;transition:background .2s,border-color .2s,color .2s,opacity .2s}
+  .btn:hover:not(:disabled){background:var(--gold);border-color:var(--gold)}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .btn-ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+  .btn-ghost:hover:not(:disabled){background:transparent;color:var(--ink);border-color:var(--ink)}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field > label{font-size:13.5px;font-weight:500}
+  .req{color:var(--gold-ink)}
+  .input{width:100%;min-height:48px;padding:0 14px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);outline:none;transition:border-color .2s,box-shadow .2s}
+  textarea.input{padding:12px 14px;min-height:90px;resize:vertical;line-height:1.7}
+  .input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(182,145,72,.15)}
+  .input.invalid{border-color:var(--danger)}
+  .input.phone{direction:ltr;text-align:right}
+  .field-error{font-size:12.5px;color:var(--danger)}
+  .field-error:empty{display:none}
+  .hp{position:absolute;inset-inline-start:-9999px;width:1px;height:1px;overflow:hidden}
+
+  /* ---------- Modal ---------- */
+  .modal{position:fixed;inset:0;z-index:100;display:flex;align-items:flex-end;justify-content:center;background:rgba(24,24,27,.5);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+  .modal.open{opacity:1;visibility:visible}
+  .dialog{position:relative;background:#fff;width:100%;max-width:1020px;height:94vh;height:94dvh;border-radius:14px 14px 0 0;overflow:hidden;transform:translateY(28px);transition:transform .32s cubic-bezier(.2,.7,.2,1);outline:none}
+  .modal.open .dialog{transform:none}
+  .dialog-grid{height:100%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .close{position:absolute;top:12px;inset-inline-end:12px;z-index:5;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.95);cursor:pointer;font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;transition:border-color .2s}
+  .close:hover{border-color:var(--ink)}
+  .close:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+  .gallery{position:relative;background:var(--sand)}
+  .gallery-main{width:100%;aspect-ratio:4/5;max-height:62vh;overflow:hidden;background:var(--sand)}
+  .gallery-main img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .2s}
+  .gallery-main img.fading{opacity:0}
+  .switcher{position:absolute;bottom:14px;inset-inline:14px;display:flex;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:var(--radius)}
+  .switcher button{flex:1;padding:9px 8px;background:none;border:none;cursor:pointer;font-size:13.5px;color:var(--muted);transition:background .2s,color .2s}
+  .switcher button + button{border-inline-start:1px solid var(--line)}
+  .switcher button[aria-selected="true"]{background:var(--ink);color:#fff}
+  .switcher button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+
+  .panel{position:relative}
+  .panel-content{padding:24px 22px 8px}
+  .p-title{font-size:22px;font-weight:600;line-height:1.5;padding-inline-end:36px;word-break:break-word}
+  .p-sub{color:var(--muted);font-size:14px;margin-top:2px}
+  .section{padding:22px 0;border-top:1px solid var(--line);margin-top:22px}
+  .sec-title{font-size:16px;font-weight:600;margin-bottom:4px}
+  .sec-sub{font-size:14px;color:var(--muted);margin-bottom:14px}
+  .opts{display:flex;flex-direction:column;gap:10px}
+  .opt{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:var(--radius);cursor:pointer;transition:border-color .2s,background .2s;user-select:none}
+  .opt:hover{border-color:#cfc7b4}
+  .opt.selected{border-color:var(--gold);background:#FDFBF6}
+  .opt input{position:absolute;opacity:0;width:1px;height:1px}
+  .opt .box{width:20px;height:20px;border:1px solid var(--ink);border-radius:2px;background:#fff;position:relative;flex:none;transition:background .2s}
+  .opt input:checked + .box{background:var(--ink)}
+  .opt input:checked + .box::after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+  .opt input:focus-visible + .box{outline:2px solid var(--gold);outline-offset:2px}
+  .opt-text{display:flex;flex-direction:column;line-height:1.5}
+  .opt-text b{font-weight:500}
+  .opt-text small{color:var(--gold-ink);font-size:13px}
+
+  .breakdown{display:flex;flex-direction:column;gap:8px;font-size:14.5px}
+  .breakdown .row{display:flex;justify-content:space-between;gap:12px}
+  .breakdown .row span{color:var(--muted)}
+  .breakdown .row b{font-weight:500}
+  .breakdown .total-row{margin-top:6px;padding-top:12px;border-top:1px solid var(--line);align-items:baseline}
+  .breakdown .total-row span{color:var(--ink);font-weight:600}
+  .breakdown .total-row b{font-size:21px;font-weight:600;color:var(--ink)}
+  .gem-note{margin-top:10px;font-size:13px;color:var(--gold-ink);background:#FBF6EA;border:1px solid #EADBB8;padding:8px 12px;border-radius:var(--radius)}
+
+  .thread{padding:14px;border:1px solid var(--line);border-radius:var(--radius);margin-bottom:12px;transition:border-color .2s}
+  .thread.invalid{border-color:var(--danger)}
+  .thread-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+  .thread-head b{font-weight:600;font-size:14.5px}
+  .thread-head .picked{font-size:13px;color:var(--gold-ink);font-weight:500}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+  .chip{display:inline-flex;align-items:center;gap:8px;padding:6px 13px 6px 13px;border:1px solid var(--line);background:#fff;border-radius:999px;cursor:pointer;font-size:13.5px;transition:border-color .2s,background .2s}
+  .chip i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.18);flex:none}
+  .chip:hover{border-color:#bdb39c}
+  .chip[aria-pressed="true"]{border-color:var(--gold);background:#FDFBF6;box-shadow:inset 0 0 0 1px var(--gold)}
+  .chip:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .thread .input{min-height:42px;font-size:14px}
+  .thread .field-error{margin-top:6px}
+
+  .form-fields{display:flex;flex-direction:column;gap:16px}
+
+  .bar{position:sticky;bottom:0;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 22px calc(14px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);margin-top:8px}
+  .bar-total{display:flex;flex-direction:column;line-height:1.4;min-width:0}
+  .bar-total span{font-size:12.5px;color:var(--muted)}
+  .bar-total b{font-size:18px;font-weight:600;white-space:nowrap}
+  .bar .btn{flex:1;max-width:320px}
+  .form-error{margin:0 22px 8px;padding:10px 14px;border:1px solid #E3C7C7;background:#FBF3F3;color:var(--danger);border-radius:var(--radius);font-size:13.5px}
+
+  .success{padding:56px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;min-height:60vh;justify-content:center}
+  .success .tick{width:56px;height:56px;border-radius:50%;border:1px solid var(--gold);color:var(--gold-ink);display:flex;align-items:center;justify-content:center;font-size:24px}
+  .success h3{font-size:21px;font-weight:600}
+  .success p{color:var(--muted);max-width:380px}
+  .success .btn{min-width:220px}
+
+  @media(min-width:900px){
+    .modal{align-items:center;padding:24px}
+    .dialog{height:min(90vh,800px);border-radius:var(--radius)}
+    .dialog-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);overflow:hidden}
+    .gallery{height:100%}
+    .gallery-main{aspect-ratio:auto;max-height:none;height:100%}
+    .panel{overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;min-height:0;max-height:100%}
+    .panel > form{display:flex;flex-direction:column;flex:1}
+    .panel-content{flex:1}
+    #successBox:not([hidden]){flex:1;display:flex}
+    .success{width:100%;min-height:100%}
+    .close{top:14px;inset-inline-end:22px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important;scroll-behavior:auto !important}}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner"><div class="brand" id="brandName">نەخش و بەرگدرووی ئیرەم</div></div>
+</header>
+
+<section class="hero">
+  <div class="rule"></div>
+  <h1>نەخشەکانمان</h1>
+  <p>نەخشێک هەڵبژێرە، ڕەنگی داوەکانی دیاری بکە و داواکارییەکەت بە واتساپ بنێرە.</p>
+</section>
+
+<main class="wrap" id="gallery" aria-live="polite"></main>
+
+<footer class="footer">
+  <div class="rule"></div>
+  <b id="footerName"></b>
+  <span>داواکاری لە ڕێگەی واتساپەوە وەردەگیرێت</span><br>
+  <a id="footerWa" href="#" target="_blank" rel="noopener">پەیوەندی بکە بە واتساپ</a>
+</footer>
+
+<!-- Order modal -->
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="dialog" id="dialog" role="dialog" aria-modal="true" aria-label="هەڵبژاردن و داواکاری" tabindex="-1"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* =====================================================================
+     Helpers
+     ===================================================================== */
+  const $  = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  const KU_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+  const toKu = (v) => String(v).replace(/\d/g, (d) => KU_DIGITS[d]);
+  const toLatin = (s) => String(s ?? '')
+    .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+    .replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
+  const groupDigits = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '٬');
+  const fmtNum = (n) => toKu(groupDigits(Math.max(0, Math.round(Number(n) || 0))));
+  const fmtIQD = (n) => `${fmtNum(n)} دینار`;
+
+  const COLORS = [
+    { name: 'زێڕی', hex: '#C9A24B' }, { name: 'زیوی', hex: '#BFC1C4' }, { name: 'سوور', hex: '#C62828' },
+    { name: 'مارۆنی', hex: '#6D1F2F' }, { name: 'سەوز', hex: '#2E7D4F' }, { name: 'ڕەش', hex: '#111111' },
+    { name: 'شینی تۆخ', hex: '#1B2A4E' }, { name: 'پەمەیی', hex: '#E8A0B4' }, { name: 'کرێمی', hex: '#F3EAD3' },
+    { name: 'قاوەیی', hex: '#6B4423' }
+  ];
+  const ORDINALS = ['یەکەم', 'دووەم', 'سێیەم', 'چوارەم', 'پێنجەم', 'شەشەم', 'حەوتەم', 'هەشتەم', 'نۆیەم', 'دەیەم'];
+  const threadLabel = (i) => (i < ORDINALS.length ? `داوی ${ORDINALS[i]}` : `داوی ژمارە ${toKu(i + 1)}`);
+
+  /* =====================================================================
+     State
+     ===================================================================== */
+  const gallery = $('#gallery'), modal = $('#modal'), dialog = $('#dialog');
+  let products = [];
+  let current = null;                 // the selected product
+  let sel = null;                     // { sleeves, gems, view, threads[] }
+  let lastFocus = null;
+  let submitting = false;
+
+  document.title = SHOP_NAME;
+  $('#brandName').textContent = SHOP_NAME;
+  $('#footerName').textContent = SHOP_NAME;
+  $('#footerWa').href = `https://wa.me/${SHOP_WHATSAPP_NUMBER}`;
+
+  /* =====================================================================
+     Gallery
+     ===================================================================== */
+  function showSkeleton() {
+    gallery.innerHTML = '<div class="grid">' + Array.from({ length: 4 }, () =>
+      `<div class="skeleton" aria-hidden="true"><div class="media"></div>
+         <div class="sk-body"><div class="line"></div><div class="line s"></div></div></div>`).join('') + '</div>';
+  }
+
+  function showState(html) {
+    gallery.innerHTML = `<div class="state"><div class="rule"></div>${html}</div>`;
+  }
+
+  async function loadProducts() {
+    showSkeleton();
+    if (typeof supabaseClient === 'undefined' || !supabaseClient) {
+      showState('<p>نەتوانرا پەیوەندی بە ڕاژەکار بکرێت.<br>تکایە ئینتەرنێتەکەت بپشکنە و لاپەڕەکە نوێ بکەرەوە.</p>');
+      return;
+    }
+    const { data, error } = await supabaseClient
+      .from('products').select('*').eq('is_active', true).order('created_at', { ascending: false });
+    if (error) {
+      console.error(error);
+      showState('<p>نەتوانرا نەخشەکان بار بکرێن.<br>تکایە ئینتەرنێتەکەت بپشکنە و دووبارە هەوڵ بدەرەوە.</p><button type="button" class="btn btn-ghost" id="retry" style="margin-top:18px">دووبارە هەوڵبدەرەوە</button>');
+      $('#retry').addEventListener('click', loadProducts);
+      return;
+    }
+    products = data || [];
+    if (!products.length) {
+      showState('<p>هیچ نەخشێک لە ئێستادا بەردەست نییە — بەم زووانە نوێترین نەخشەکان دادەنرێن</p>');
+      return;
+    }
+    gallery.innerHTML = '<div class="grid">' + products.map(cardHTML).join('') + '</div>';
+  }
+
+  function cardHTML(p) {
+    const badges = [];
+    if (p.has_sleeves) badges.push('سەرقۆڵی هەیە');
+    if (p.has_gems_option) badges.push('نقێم');
+    badges.push(`${toKu(p.thread_count)} داو`);
+    return `
+      <button type="button" class="card" data-id="${esc(p.id)}" aria-label="${esc(p.name)}">
+        <div class="media"><img src="${esc(p.chest_image_url)}" alt="${esc(p.name)}" loading="lazy" decoding="async"></div>
+        <div class="body">
+          <h3>${esc(p.name)}</h3>
+          <div class="price"><small>نرخی سنگ</small>${fmtIQD(p.base_price)}</div>
+          <div class="badges">${badges.map((b) => `<span class="badge">${esc(b)}</span>`).join('')}</div>
+          <div class="cta"><span>هەڵبژاردن و داواکاری</span><span aria-hidden="true">←</span></div>
+        </div>
+      </button>`;
+  }
+
+  gallery.addEventListener('click', (e) => {
+    const card = e.target.closest('.card');
+    if (card) openProduct(card.dataset.id, card);
+  });
+  // A photo that fails to load simply stays blank (no fake placeholder art)
+  gallery.addEventListener('error', (e) => { if (e.target.tagName === 'IMG') e.target.style.visibility = 'hidden'; }, true);
+
+  /* =====================================================================
+     Modal
+     ===================================================================== */
+  function computeTotal() {
+    let t = Number(current.base_price) || 0;
+    if (current.has_sleeves && sel.sleeves) t += Number(current.sleeve_price) || 0;
+    if (current.has_gems_option && sel.gems) t += Number(current.gems_price) || 0;
+    return t;
+  }
+
+  function openProduct(id, trigger) {
+    const p = products.find((x) => x.id === id);
+    if (!p) return;
+    current = p;
+    lastFocus = trigger || null;
+    const n = Math.max(1, Math.min(20, parseInt(p.thread_count, 10) || 1));
+    sel = { sleeves: false, gems: false, view: 'chest', threads: Array(n).fill('') };
+    buildModal();
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('no-scroll');
+    dialog.focus({ preventScroll: true });
+  }
+
+  function closeModal() {
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('no-scroll');
+    if (lastFocus && document.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
+    current = null; sel = null;
+  }
+
+  function buildModal() {
+    const p = current;
+    const hasSleeveImg = !!(p.has_sleeves && p.sleeve_image_url);
+    const n = sel.threads.length;
+    const sleeveHint = Number(p.sleeve_price) > 0 ? `+${fmtIQD(p.sleeve_price)}` : 'بێ نرخی زیادە';
+    const gemsHint = Number(p.gems_price) > 0 ? `+${fmtIQD(p.gems_price)}` : 'نرخەکەی بە جیا دیاری دەکرێت';
+
+    const gallerySide = `
+      <div class="gallery">
+        <div class="gallery-main"><img id="mainImg" src="${esc(p.chest_image_url)}" alt="${esc(p.name)}"></div>
+        ${hasSleeveImg ? `
+        <div class="switcher" role="tablist" aria-label="وێنەکان">
+          <button type="button" role="tab" aria-selected="true" data-view="chest">وێنەی سنگ</button>
+          <button type="button" role="tab" aria-selected="false" data-view="sleeve">وێنەی سەرقۆڵ</button>
+        </div>` : ''}
+      </div>`;
+
+    const options = (p.has_sleeves || p.has_gems_option) ? `
+      <section class="section">
+        <h3 class="sec-title">بژاردەکان</h3>
+        <div class="opts">
+          ${p.has_sleeves ? `
+          <label class="opt" data-opt="sleeves">
+            <input type="checkbox" id="optSleeves"><span class="box"></span>
+            <span class="opt-text"><b>سەرقۆڵیشم دەوێت</b><small>${sleeveHint}</small></span>
+          </label>` : ''}
+          ${p.has_gems_option ? `
+          <label class="opt" data-opt="gems">
+            <input type="checkbox" id="optGems"><span class="box"></span>
+            <span class="opt-text"><b>نقێمیشم دەوێت</b><small>${gemsHint}</small></span>
+          </label>` : ''}
+        </div>
+      </section>` : '';
+
+    const threadBlocks = sel.threads.map((_, i) => `
+      <div class="thread" data-thread="${i}">
+        <div class="thread-head"><b>${threadLabel(i)}</b><span class="picked" data-picked></span></div>
+        <div class="chips">
+          ${COLORS.map((c) => `<button type="button" class="chip" data-color="${esc(c.name)}" aria-pressed="false"><i style="background:${c.hex}"></i>${esc(c.name)}</button>`).join('')}
+        </div>
+        <input class="input" type="text" maxlength="40" placeholder="یان ناوی ڕەنگێکی تر بنووسە…" data-custom aria-label="ڕەنگی ${threadLabel(i)}" autocomplete="off">
+        <div class="field-error" role="alert"></div>
+      </div>`).join('');
+
+    dialog.innerHTML = `
+      <button type="button" class="close" id="closeBtn" aria-label="داخستن">✕</button>
+      <div class="dialog-grid">
+        ${gallerySide}
+        <div class="panel">
+          <form id="orderForm" novalidate>
+            <div class="panel-content">
+              <h2 class="p-title">${esc(p.name)}</h2>
+              <p class="p-sub">${toKu(n)} داو</p>
+
+              ${options}
+
+              <section class="section">
+                <h3 class="sec-title">نرخ</h3>
+                <div class="breakdown">
+                  <div class="row"><span>نرخی سنگ</span><b>${fmtIQD(p.base_price)}</b></div>
+                  <div class="row" id="bdSleevesRow" hidden><span>سەرقۆڵ</span><b id="bdSleeves"></b></div>
+                  <div class="row" id="bdGemsRow" hidden><span>نقێم</span><b id="bdGems"></b></div>
+                  <div class="row total-row"><span>کۆی گشتی نرخ</span><b data-total></b></div>
+                </div>
+                <p class="gem-note" id="gemNote" hidden>نرخی نقێم دوای پەیوەندی دیاری دەکرێت و لەم کۆیەدا نەخراوەتە سەر.</p>
+              </section>
+
+              <section class="section">
+                <h3 class="sec-title">ڕەنگی داوەکان</h3>
+                <p class="sec-sub">ئەم نەخشە بە ${toKu(n)} داو دەکرێت — تکایە ڕەنگی داوەکان دیاری بکە:</p>
+                <div id="threads">${threadBlocks}</div>
+              </section>
+
+              <section class="section">
+                <h3 class="sec-title">زانیارییەکانت</h3>
+                <div class="form-fields">
+                  <div class="field">
+                    <label for="cName">ناوی تەواو <span class="req">*</span></label>
+                    <input class="input" id="cName" type="text" maxlength="100" autocomplete="name">
+                    <div class="field-error" id="errName" role="alert"></div>
+                  </div>
+                  <div class="field">
+                    <label for="cPhone">ژمارەی مۆبایل / واتساپ <span class="req">*</span></label>
+                    <input class="input phone" id="cPhone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="07501234567">
+                    <div class="field-error" id="errPhone" role="alert"></div>
+                  </div>
+                  <div class="field">
+                    <label for="cNotes">تێبینی (ئارەزوومەندانە)</label>
+                    <textarea class="input" id="cNotes" maxlength="1000" rows="3"></textarea>
+                  </div>
+                  <div class="hp" aria-hidden="true"><label>Website <input type="text" id="cWebsite" tabindex="-1" autocomplete="off"></label></div>
+                </div>
+              </section>
+            </div>
+
+            <div class="form-error" id="formError" role="alert" hidden></div>
+            <div class="bar">
+              <div class="bar-total"><span>کۆی گشتی</span><b data-total></b></div>
+              <button type="submit" class="btn" id="submitBtn">ناردنی داواکاری بە واتساپ</button>
+            </div>
+          </form>
+          <div id="successBox" hidden></div>
+        </div>
+      </div>`;
+
+    bindModal(hasSleeveImg);
+    refreshTotals();
+  }
+
+  function bindModal(hasSleeveImg) {
+    $('#closeBtn').addEventListener('click', closeModal);
+
+    // photo switcher
+    $$('.switcher button').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
+
+    // options
+    const optS = $('#optSleeves'), optG = $('#optGems');
+    if (optS) optS.addEventListener('change', () => {
+      sel.sleeves = optS.checked;
+      optS.closest('.opt').classList.toggle('selected', optS.checked);
+      if (optS.checked && hasSleeveImg) setView('sleeve');
+      refreshTotals();
+    });
+    if (optG) optG.addEventListener('change', () => {
+      sel.gems = optG.checked;
+      optG.closest('.opt').classList.toggle('selected', optG.checked);
+      refreshTotals();
+    });
+
+    // thread colours
+    const threads = $('#threads');
+    threads.addEventListener('click', (e) => {
+      const chip = e.target.closest('.chip');
+      if (!chip) return;
+      const box = chip.closest('.thread'), i = Number(box.dataset.thread);
+      sel.threads[i] = chip.dataset.color;
+      $('[data-custom]', box).value = '';
+      paintThread(box, i);
+    });
+    threads.addEventListener('input', (e) => {
+      const inp = e.target.closest('[data-custom]');
+      if (!inp) return;
+      const box = inp.closest('.thread'), i = Number(box.dataset.thread);
+      sel.threads[i] = inp.value.trim();
+      paintThread(box, i);
+    });
+
+    $('#orderForm').addEventListener('submit', onSubmit);
+    $('#cName').addEventListener('input', () => { $('#errName').textContent = ''; $('#cName').classList.remove('invalid'); });
+    $('#cPhone').addEventListener('input', () => { $('#errPhone').textContent = ''; $('#cPhone').classList.remove('invalid'); });
+  }
+
+  function paintThread(box, i) {
+    const val = sel.threads[i] || '';
+    $$('.chip', box).forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.color === val)));
+    $('[data-picked]', box).textContent = val ? `✓ ${val}` : '';
+    if (val) { box.classList.remove('invalid'); $('.field-error', box).textContent = ''; }
+  }
+
+  function setView(view) {
+    if (!current || sel.view === view) return;
+    sel.view = view;
+    $$('.switcher button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.view === view)));
+    const img = $('#mainImg');
+    const next = view === 'sleeve' ? current.sleeve_image_url : current.chest_image_url;
+    img.classList.add('fading');
+    const pre = new Image();
+    const swap = () => { img.src = next; img.alt = current.name; requestAnimationFrame(() => img.classList.remove('fading')); };
+    pre.onload = swap; pre.onerror = swap;
+    pre.src = next;
+  }
+
+  function refreshTotals() {
+    const p = current;
+    $$('[data-total]').forEach((el) => { el.textContent = fmtIQD(computeTotal()); });
+
+    const sOn = !!(p.has_sleeves && sel.sleeves), gOn = !!(p.has_gems_option && sel.gems);
+    $('#bdSleevesRow').hidden = !sOn;
+    $('#bdGemsRow').hidden = !gOn;
+    if (sOn) $('#bdSleeves').textContent = Number(p.sleeve_price) > 0 ? `+${fmtIQD(p.sleeve_price)}` : 'بێ نرخی زیادە';
+    if (gOn) $('#bdGems').textContent = Number(p.gems_price) > 0 ? `+${fmtIQD(p.gems_price)}` : 'بەڵێ — داوا دەکرێت';
+    $('#gemNote').hidden = !(gOn && !(Number(p.gems_price) > 0));
+  }
+
+  /* ---- keyboard: Esc closes, Tab stays inside the dialog ---- */
+  document.addEventListener('keydown', (e) => {
+    if (!modal.classList.contains('open')) return;
+    if (e.key === 'Escape') { closeModal(); return; }
+    if (e.key !== 'Tab') return;
+    const f = $$('button:not([disabled]), input:not([disabled]):not([tabindex="-1"]), textarea:not([disabled]), a[href]', dialog)
+      .filter((el) => el.offsetParent !== null || el === document.activeElement);
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && (document.activeElement === first || document.activeElement === dialog)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+  modal.addEventListener('mousedown', (e) => { if (e.target === modal) closeModal(); });
+
+  /* =====================================================================
+     Validation + order submission
+     ===================================================================== */
+  function normalizePhone(raw) {
+    return toLatin(raw).replace(/[\s\-().]/g, '');
+  }
+
+  function showFormError(msg) {
+    const el = $('#formError');
+    el.textContent = msg || '';
+    el.hidden = !msg;
+  }
+
+  function validate() {
+    let first = null;
+    const mark = (el) => { if (!first) first = el; };
+
+    sel.threads.forEach((c, i) => {
+      const box = $(`.thread[data-thread="${i}"]`);
+      const bad = !String(c).trim();
+      box.classList.toggle('invalid', bad);
+      $('.field-error', box).textContent = bad ? `تکایە ڕەنگی ${threadLabel(i)} دیاری بکە.` : '';
+      if (bad) mark(box);
+    });
+
+    const name = $('#cName').value.trim().replace(/\s+/g, ' ');
+    if (name.length < 2 || name.length > 100) {
+      $('#errName').textContent = 'تکایە ناوی تەواوت بنووسە.';
+      $('#cName').classList.add('invalid'); mark($('#cName'));
+    }
+
+    const phone = normalizePhone($('#cPhone').value);
+    if (!/^\+?\d{7,15}$/.test(phone)) {
+      $('#errPhone').textContent = 'تکایە ژمارەی مۆبایلێکی دروست بنووسە (نموونە: 07501234567).';
+      $('#cPhone').classList.add('invalid'); mark($('#cPhone'));
+    }
+
+    if (first) {
+      first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (first.matches('input')) first.focus({ preventScroll: true });
+      return null;
+    }
+    return { name, phone, notes: $('#cNotes').value.trim() };
+  }
+
+  function buildShopMessage(d, total) {
+    const p = current;
+    const L = [];
+    L.push(`*داواکاری نوێ — ${SHOP_NAME}*`, '');
+    L.push(`ناو: ${d.name}`);
+    L.push(`ژمارەی مۆبایل: ${d.phone}`, '');
+    L.push(`نەخش: ${p.name}`);
+    L.push(`وێنەی نەخش: ${p.chest_image_url}`);
+    if (p.has_sleeves) {
+      L.push(`سەرقۆڵ: ${sel.sleeves ? (Number(p.sleeve_price) > 0 ? `بەڵێ (+${fmtIQD(p.sleeve_price)})` : 'بەڵێ') : 'نەخێر'}`);
+    }
+    if (p.has_gems_option) {
+      L.push(`نقێم: ${sel.gems ? (Number(p.gems_price) > 0 ? `بەڵێ (+${fmtIQD(p.gems_price)})` : 'بەڵێ (نرخەکەی بە جیا دیاری دەکرێت)') : 'نەخێر'}`);
+    }
+    L.push('', 'ڕەنگی داوەکان:');
+    sel.threads.forEach((c, i) => L.push(`- ${threadLabel(i)}: ${c.trim()}`));
+    if (d.notes) L.push('', `تێبینی: ${d.notes}`);
+    L.push('', `کۆی گشتی: ${fmtIQD(total)}`);
+    return L.join('\n');
+  }
+
+  function errorText(err) {
+    const msg = String((err && err.message) || '');
+    if ((err && err.code === '42501') || /row-level security|permission denied/i.test(msg))
+      return 'ئەم نەخشە ئێستا بەردەست نییە. تکایە لاپەڕەکە نوێ بکەرەوە و دووبارە هەوڵ بدەرەوە.';
+    if ((err && err.code === '23514') || /check constraint/i.test(msg))
+      return 'زانیارییەکان دروست نین. تکایە ناو و ژمارەی مۆبایلەکەت بپشکنە.';
+    if (/fetch|network|failed to/i.test(msg) || (typeof navigator !== 'undefined' && navigator.onLine === false))
+      return 'پەیوەندی بە ئینتەرنێتەوە نییە. تکایە پەیوەندییەکەت بپشکنە و دووبارە هەوڵ بدەرەوە.';
+    return 'نەتوانرا داواکارییەکە تۆمار بکرێت. تکایە دووبارە هەوڵ بدەرەوە.';
+  }
+
+  async function onSubmit(e) {
+    e.preventDefault();
+    if (submitting || !current) return;
+    showFormError('');
+    const d = validate();
+    if (!d) return;
+
+    // spam guard: invisible field bots fill in; and no more than one order every 15 seconds
+    if ($('#cWebsite').value) { showSuccess(d, ''); return; }
+    try {
+      const last = Number(localStorage.getItem('lastOrderAt') || 0);
+      if (Date.now() - last < 15000) { showFormError('تکایە کەمێک چاوەڕێ بکە و دووبارە هەوڵ بدەرەوە.'); return; }
+    } catch (_) { /* storage may be blocked — ignore */ }
+
+    if (typeof supabaseClient === 'undefined' || !supabaseClient) { showFormError('نەتوانرا پەیوەندی بە ڕاژەکار بکرێت. لاپەڕەکە نوێ بکەرەوە.'); return; }
+
+    const p = current;
+    const total = computeTotal();
+    const payload = {
+      customer_name: d.name,
+      customer_phone: d.phone,
+      product_id: p.id,
+      product_name: p.name,
+      wants_sleeves: !!(p.has_sleeves && sel.sleeves),
+      wants_gems: !!(p.has_gems_option && sel.gems),
+      thread_colors: sel.threads.map((c) => c.trim()),
+      notes: d.notes || null,
+      total_price: total
+    };
+    const waUrl = `https://wa.me/${SHOP_WHATSAPP_NUMBER}?text=${encodeURIComponent(buildShopMessage(d, total))}`;
+
+    submitting = true;
+    const btn = $('#submitBtn');
+    btn.disabled = true; btn.textContent = 'داواکارییەکەت دەنێردرێت…';
+
+    // Open the WhatsApp tab inside the tap itself, so phone browsers don't treat it as a blocked pop-up.
+    const waWin = window.open('', '_blank');
+
+    try {
+      const { error } = await supabaseClient.from('orders').insert(payload);
+      if (error) throw error;
+    } catch (err) {
+      console.error(err);
+      if (waWin) waWin.close();
+      submitting = false;
+      btn.disabled = false; btn.textContent = 'ناردنی داواکاری بە واتساپ';
+      showFormError(errorText(err));
+      return;
+    }
+
+    try { localStorage.setItem('lastOrderAt', String(Date.now())); } catch (_) {}
+    submitting = false;
+    showSuccess(d, waUrl);
+    if (waWin) { try { waWin.opener = null; } catch (_) {} waWin.location.href = waUrl; }
+    else { window.location.href = waUrl; }
+  }
+
+  function showSuccess(d, waUrl) {
+    $('#orderForm').hidden = true;
+    const box = $('#successBox');
+    box.hidden = false;
+    box.innerHTML = `
+      <div class="success">
+        <div class="tick" aria-hidden="true">✓</div>
+        <h3>داواکارییەکەت تۆمار کرا</h3>
+        <p>سوپاس ${esc(d.name)}! ئێستا واتساپ دەکرێتەوە بۆ ناردنی وردەکارییەکان بۆ ئێمە. ئەگەر خۆی نەکرایەوە، دوگمەی خوارەوە دابگرە.</p>
+        ${waUrl ? `<a class="btn" href="${esc(waUrl)}" target="_blank" rel="noopener">کردنەوەی واتساپ</a>` : ''}
+        <button type="button" class="btn btn-ghost" id="successClose">داخستن</button>
+      </div>`;
+    $('#successClose').addEventListener('click', closeModal);
+    const grid = $('.dialog-grid'), panel = $('.panel');
+    if (grid) grid.scrollTop = 0;
+    if (panel) panel.scrollTop = 0;
+  }
+
+  /* =====================================================================
+     Go
+     ===================================================================== */
+  loadProducts();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#FAF9F6">
+<title>بەڕێوەبەر — نەخش و بەرگدرووی ئیرەم</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ivory:#FAF9F6; --white:#FFFFFF; --line:#E7E2D8; --ink:#18181B; --muted:#77736B;
+    --gold:#B69148; --gold-ink:#8A6A27; --danger:#A33A3A; --ok:#3B6B4B;
+    --radius:4px;
+    --font:'Vazirmatn', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--ivory);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased}
+  button,input,textarea{font:inherit;color:inherit}
+  h1,h2,h3,p{margin:0}
+  [hidden]{display:none !important}
+  a{color:inherit}
+
+  .screen{min-height:100vh;min-height:100dvh}
+  .center{display:flex;align-items:center;justify-content:center;padding:24px}
+  .spinner{width:28px;height:28px;border:2px solid var(--line);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* ---------- Buttons & inputs ---------- */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:8px 22px;border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:var(--radius);cursor:pointer;font-weight:500;text-decoration:none;transition:background .2s,border-color .2s,color .2s,opacity .2s}
+  .btn:hover:not(:disabled){background:var(--gold);border-color:var(--gold)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn:focus-visible,.tab:focus-visible,.filter:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .btn-ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+  .btn-ghost:hover:not(:disabled){background:transparent;border-color:var(--ink);color:var(--ink)}
+  .btn-danger{background:var(--danger);border-color:var(--danger)}
+  .btn-danger:hover:not(:disabled){background:#8a2e2e;border-color:#8a2e2e}
+  .btn-danger-ghost{background:transparent;color:var(--danger);border-color:#E3C7C7}
+  .btn-danger-ghost:hover:not(:disabled){background:transparent;color:var(--danger);border-color:var(--danger)}
+  .btn-sm{min-height:36px;padding:4px 14px;font-size:13px}
+  .btn-link{background:none;border:none;padding:0;min-height:0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:13px}
+  .btn-link:hover{color:var(--ink)}
+  .btn-block{width:100%}
+
+  .field{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .field > label,.label{font-size:13.5px;font-weight:500}
+  .req{color:var(--gold-ink)}
+  .input{width:100%;height:46px;padding:0 14px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);outline:none;transition:border-color .2s,box-shadow .2s}
+  .input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(182,145,72,.15)}
+  .input.invalid{border-color:var(--danger)}
+  .input.ltr{direction:ltr;text-align:left}
+  .hint{font-size:12.5px;color:var(--muted);min-height:1.2em}
+  .field-error{font-size:12.5px;color:var(--danger);min-height:0}
+  .field-error:empty{display:none}
+
+  /* ---------- Login ---------- */
+  .login-card{width:100%;max-width:400px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:40px 32px}
+  .overline{font-size:12px;color:var(--gold-ink);font-weight:500;margin-bottom:6px}
+  .login-card h1{font-size:22px;font-weight:600;margin-bottom:4px}
+  .login-card .sub{color:var(--muted);font-size:14px;margin-bottom:28px}
+  .login-card form{display:flex;flex-direction:column;gap:18px}
+  .alert{padding:11px 14px;border:1px solid #E3C7C7;background:#FBF3F3;color:var(--danger);border-radius:var(--radius);font-size:13.5px}
+  .rule{width:36px;height:1px;background:var(--gold);margin:0 0 18px}
+
+  /* ---------- Dashboard shell ---------- */
+  .topbar{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+  .topbar-inner{max-width:1080px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .brand{font-weight:600;font-size:17px;line-height:1.4}
+  .brand small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+  .topbar-actions{display:flex;align-items:center;gap:12px}
+  .who{font-size:12.5px;color:var(--muted);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .container{max-width:1080px;margin:0 auto;padding:8px 20px 80px}
+  .tabs{display:flex;border-bottom:1px solid var(--line);margin:20px 0 28px}
+  .tab{flex:1;padding:14px 8px;background:none;border:none;border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer;color:var(--muted);font-weight:500;font-size:14.5px;transition:color .2s,border-color .2s;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;text-align:center}
+  .tab:hover{color:var(--ink)}
+  .tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--gold)}
+  .count{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--gold);color:#fff;font-size:12px;font-weight:600}
+
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+  .card-title{font-size:18px;font-weight:600;margin-bottom:22px}
+  .section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:36px 0 14px}
+  .section-head h2{font-size:18px;font-weight:600}
+  .muted{color:var(--muted)}
+
+  /* ---------- Design form ---------- */
+  .grid-2{display:grid;grid-template-columns:1fr;gap:20px}
+  @media(min-width:720px){.grid-2{grid-template-columns:1fr 1fr}}
+  .span-2{grid-column:1/-1}
+  .option-block{border:1px solid var(--line);border-radius:var(--radius);padding:16px;background:var(--ivory)}
+  .check{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-weight:500;user-select:none}
+  .check input{position:absolute;opacity:0;width:1px;height:1px}
+  .check .box{width:20px;height:20px;border:1px solid var(--ink);border-radius:2px;background:#fff;position:relative;flex:none;transition:background .2s}
+  .check input:checked + .box{background:var(--ink)}
+  .check input:checked + .box::after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+  .check input:focus-visible + .box{outline:2px solid var(--gold);outline-offset:2px}
+  .reveal{display:none;margin-top:16px;padding-top:16px;border-top:1px solid var(--line);grid-template-columns:1fr;gap:20px}
+  .reveal.open{display:grid;animation:fade .25s ease}
+  @media(min-width:720px){.reveal.open{grid-template-columns:1fr 1fr}}
+  @keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+
+  .uploader{position:relative;display:flex;align-items:center;gap:14px;padding:12px;border:1px dashed #D5CEBF;border-radius:var(--radius);background:#fff;cursor:pointer;transition:border-color .2s}
+  .uploader:hover,.uploader:focus-within{border-color:var(--gold)}
+  .uploader input{position:absolute;opacity:0;width:1px;height:1px}
+  .uploader .preview{width:84px;height:104px;flex:none;border:1px solid var(--line);background:var(--ivory);display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:12px;color:var(--muted);text-align:center;padding:4px}
+  .uploader .preview img{width:100%;height:100%;object-fit:cover;display:block}
+  .uploader-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .uploader-text strong{font-weight:500;font-size:14px}
+  .uploader-text small{color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}
+  .uploader-text small.ok{color:var(--ok)}
+
+  .progress{margin-top:22px;padding:16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--ivory)}
+  .progress .bar{height:3px;background:var(--line);margin-bottom:14px;overflow:hidden}
+  .progress .bar span{display:block;height:100%;width:0;background:var(--gold);transition:width .35s ease}
+  .progress ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:13.5px}
+  .progress li{display:flex;align-items:center;gap:10px;color:var(--muted)}
+  .progress li .dot{width:10px;height:10px;border-radius:50%;border:1px solid var(--muted);flex:none}
+  .progress li.active{color:var(--ink)}
+  .progress li.active .dot{border-color:var(--gold);background:var(--gold);animation:pulse 1s ease infinite}
+  .progress li.done{color:var(--ink)}
+  .progress li.done .dot{background:var(--ink);border-color:var(--ink)}
+  .progress li.error{color:var(--danger)}
+  .progress li.error .dot{background:var(--danger);border-color:var(--danger)}
+  @keyframes pulse{50%{opacity:.35}}
+  .progress .tech{margin-top:10px;font-size:12px;color:var(--danger);direction:ltr;text-align:left;word-break:break-word}
+  .form-actions{margin-top:24px;display:flex;justify-content:flex-start}
+  .form-actions .btn{min-width:200px}
+
+  /* ---------- Product list ---------- */
+  .list{background:#fff;border:1px solid var(--line);border-radius:var(--radius)}
+  .p-row{display:grid;grid-template-columns:auto 1fr;gap:16px;padding:16px;border-bottom:1px solid var(--line);align-items:start}
+  .p-row:last-child{border-bottom:none}
+  .p-row.is-hidden .p-thumbs{opacity:.5}
+  .p-thumbs{display:flex;gap:6px;align-items:flex-end}
+  .p-thumb{width:84px;height:104px;border:1px solid var(--line);background:var(--ivory);overflow:hidden}
+  .p-thumb.sm{width:40px;height:52px}
+  .p-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .p-info h3{font-size:16px;font-weight:600;margin-bottom:6px;word-break:break-word}
+  .meta{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px}
+  .meta li{display:flex;gap:6px}
+  .meta span{color:var(--muted)}
+  .meta b{font-weight:500}
+  .p-actions{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:12px;border-top:1px dashed var(--line)}
+  @media(min-width:760px){
+    .p-row{grid-template-columns:auto 1fr auto;align-items:center}
+    .p-actions{grid-column:auto;flex-direction:column;align-items:flex-end;border-top:none;padding-top:0}
+  }
+  .switch{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-size:13px;user-select:none}
+  .switch input{position:absolute;opacity:0;width:1px;height:1px}
+  .switch .track{width:40px;height:22px;border:1px solid var(--line);background:#fff;border-radius:999px;position:relative;transition:background .2s,border-color .2s;flex:none}
+  .switch .track::after{content:"";position:absolute;top:2px;inset-inline-start:2px;width:16px;height:16px;border-radius:50%;background:var(--muted);transition:transform .2s,background .2s}
+  .switch input:checked + .track{background:var(--ink);border-color:var(--ink)}
+  .switch input:checked + .track::after{background:#fff;transform:translateX(-18px)}
+  .switch input:focus-visible + .track{outline:2px solid var(--gold);outline-offset:2px}
+
+  .state-box{padding:40px 20px;text-align:center;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:var(--radius)}
+  .state-box .btn{margin-top:14px}
+
+  /* ---------- Orders ---------- */
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .filter{padding:7px 16px;border:1px solid var(--line);background:#fff;border-radius:999px;cursor:pointer;font-size:13.5px;transition:border-color .2s,background .2s,color .2s}
+  .filter:hover{border-color:var(--ink)}
+  .filter[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .orders{display:flex;flex-direction:column;gap:16px}
+  .order{background:#fff;border:1px solid var(--line);border-radius:var(--radius)}
+  .order.pending{border-inline-start:3px solid var(--gold)}
+  .order.ready{border-inline-start:3px solid var(--ok)}
+  .order-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line)}
+  .order-no{font-weight:600;font-size:15.5px;display:block}
+  .order-date{font-size:12.5px;color:var(--muted)}
+  .status-badge{display:inline-block;padding:3px 12px;border-radius:999px;font-size:12.5px;font-weight:500;border:1px solid;white-space:nowrap}
+  .status-badge.pending{color:var(--gold-ink);border-color:var(--gold);background:#FBF6EA}
+  .status-badge.ready{color:var(--ok);border-color:#A9C7B3;background:#F1F7F3}
+  .order-grid{display:grid;grid-template-columns:1fr;gap:14px 24px;margin:0;padding:16px 18px}
+  @media(min-width:640px){.order-grid{grid-template-columns:repeat(2,1fr)}}
+  @media(min-width:960px){.order-grid{grid-template-columns:repeat(3,1fr)}}
+  .order-grid .wide{grid-column:1/-1}
+  .order-grid dt{font-size:12px;color:var(--muted);margin-bottom:1px}
+  .order-grid dd{margin:0;font-weight:500;word-break:break-word}
+  .order-grid dd a{text-decoration:none;border-bottom:1px solid var(--line)}
+  .order-grid .note{white-space:pre-wrap;font-weight:400;background:var(--ivory);padding:10px 12px;border-radius:var(--radius);border:1px solid var(--line)}
+  .threads{display:flex;flex-wrap:wrap;gap:8px}
+  .thread-chip{display:inline-flex;align-items:center;gap:7px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;font-size:13px;font-weight:400;background:#fff}
+  .thread-chip i{width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.15);flex:none}
+  .order-bottom{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px 18px;border-top:1px solid var(--line);background:var(--ivory)}
+  .total{font-size:13.5px;color:var(--muted)}
+  .total b{display:block;font-size:18px;color:var(--ink);font-weight:600}
+  .order-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+
+  /* ---------- Toasts & confirm dialog ---------- */
+  #toasts{position:fixed;inset-inline:0;bottom:20px;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:200;pointer-events:none;padding:0 16px}
+  .toast{background:var(--ink);color:#fff;padding:12px 18px;border-radius:var(--radius);font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.18);animation:toastIn .25s ease;max-width:520px;border-bottom:2px solid var(--gold)}
+  .toast.error{background:var(--danger);border-bottom-color:#6e2323}
+  @keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .dlg-backdrop{position:fixed;inset:0;background:rgba(24,24,27,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:150;animation:fade .15s ease}
+  .dlg{background:#fff;border-radius:var(--radius);padding:26px;max-width:420px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+  .dlg h3{font-size:18px;font-weight:600;margin-bottom:8px}
+  .dlg p{color:var(--muted);font-size:14.5px;margin-bottom:22px}
+  .dlg-actions{display:flex;gap:10px;flex-wrap:wrap}
+  .dlg-actions .btn{flex:1;min-width:130px}
+
+  @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</head>
+<body>
+
+<!-- 1) Boot / config error / login. The dashboard is NOT in the DOM until login succeeds. -->
+<div id="boot" class="screen center"><div class="spinner" role="status" aria-label="چاوەڕێ بکە"></div></div>
+
+<section id="config-error" class="screen center" hidden>
+  <div class="login-card">
+    <p class="overline">پەیوەندی نەکرا</p>
+    <h1>نەتوانرا Supabase بار بکرێت</h1>
+    <p class="sub" style="margin-bottom:0;margin-top:10px">
+      دڵنیابە ئینتەرنێتت هەیە و فایلی <b dir="ltr">supabase-config.js</b> لە تەنیشت ئەم لاپەڕەیە هەیە،
+      ئینجا لاپەڕەکە نوێ بکەرەوە.
+    </p>
+  </div>
+</section>
+
+<section id="login-view" class="screen center" hidden>
+  <div class="login-card">
+    <div class="rule"></div>
+    <p class="overline" id="loginShop"></p>
+    <h1>چوونەژوورەوەی بەڕێوەبەر</h1>
+    <p class="sub">تەنها بۆ خاوەنی فرۆشگا</p>
+    <form id="loginForm" novalidate>
+      <div id="loginError" class="alert" role="alert" hidden></div>
+      <div class="field">
+        <label for="loginEmail">ئیمەیڵ</label>
+        <input class="input ltr" id="loginEmail" type="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="loginPassword">وشەی نهێنی</label>
+        <input class="input ltr" id="loginPassword" type="password" autocomplete="current-password">
+      </div>
+      <button class="btn btn-block" type="submit" id="loginBtn">چوونەژوورەوە</button>
+    </form>
+  </div>
+</section>
+
+<div id="dashboard-root" hidden></div>
+<div id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+<!-- 2) Dashboard markup lives in a <template>: it is only cloned into the page after a valid login. -->
+<template id="dashboard-template">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span data-shop-name></span><small>بەڕێوەبردنی فرۆشگا</small></div>
+      <div class="topbar-actions">
+        <span class="who" id="whoEmail" dir="ltr"></span>
+        <button type="button" class="btn btn-ghost btn-sm" id="logoutBtn">چوونەدەرەوە</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="tabs" role="tablist" aria-label="بەشەکان">
+      <button type="button" class="tab" role="tab" id="tab-designs" data-tab="designs" aria-selected="true" aria-controls="panel-designs">زیادکردن و بەڕێوەبردنی نەخشەکان</button>
+      <button type="button" class="tab" role="tab" id="tab-orders" data-tab="orders" aria-selected="false" aria-controls="panel-orders">
+        <span>داواکارییەکانی کڕیاران</span>
+        <span class="count" id="pendingCount" hidden></span>
+      </button>
+    </div>
+
+    <!-- ===================== TAB 1: DESIGNS ===================== -->
+    <section id="panel-designs" role="tabpanel" aria-labelledby="tab-designs">
+      <form id="designForm" class="card" novalidate>
+        <h2 class="card-title">نەخشی نوێ زیاد بکە</h2>
+
+        <div class="grid-2">
+          <div class="field span-2">
+            <label for="f_name">ناوی نەخش <span class="req">*</span></label>
+            <input class="input" id="f_name" type="text" maxlength="120" autocomplete="off">
+            <div class="field-error" data-error-for="name" role="alert"></div>
+          </div>
+
+          <div class="field">
+            <span class="label">وێنەی نەخشی سنگ <span class="req">*</span></span>
+            <label class="uploader" for="file_chest">
+              <input type="file" id="file_chest" accept="image/*">
+              <span class="preview" id="preview_chest"><span>وێنە نییە</span></span>
+              <span class="uploader-text">
+                <strong>هەڵبژاردنی وێنە</strong>
+                <small id="status_chest">لە مۆبایل یان کۆمپیوتەرەکەتەوە</small>
+              </span>
+            </label>
+            <div class="field-error" data-error-for="chest" role="alert"></div>
+          </div>
+
+          <div class="field">
+            <label for="f_base_price">نرخی سنگ بە تەنها (بە دینار) <span class="req">*</span></label>
+            <input class="input" id="f_base_price" type="text" inputmode="numeric" autocomplete="off" placeholder="نموونە: ١٥٠٠٠٠">
+            <div class="hint" id="hint_base_price"></div>
+            <div class="field-error" data-error-for="base_price" role="alert"></div>
+          </div>
+
+          <div class="field span-2 option-block">
+            <label class="check"><input type="checkbox" id="f_has_sleeves"><span class="box"></span><span>سەرقۆڵی لەگەڵدایە؟</span></label>
+            <div class="reveal" id="sleeveFields">
+              <div class="field">
+                <span class="label">وێنەی سەرقۆڵ</span>
+                <label class="uploader" for="file_sleeve">
+                  <input type="file" id="file_sleeve" accept="image/*">
+                  <span class="preview" id="preview_sleeve"><span>وێنە نییە</span></span>
+                  <span class="uploader-text">
+                    <strong>هەڵبژاردنی وێنەی سەرقۆڵ</strong>
+                    <small id="status_sleeve">بۆ پیشاندانی بە کڕیار</small>
+                  </span>
+                </label>
+                <div class="field-error" data-error-for="sleeve" role="alert"></div>
+              </div>
+              <div class="field">
+                <label for="f_sleeve_price">نرخی زیادەی سەرقۆڵ (بە دینار)</label>
+                <input class="input" id="f_sleeve_price" type="text" inputmode="numeric" autocomplete="off" placeholder="نموونە: ٢٥٠٠٠">
+                <div class="hint" id="hint_sleeve_price"></div>
+                <div class="field-error" data-error-for="sleeve_price" role="alert"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="field span-2 option-block">
+            <label class="check"><input type="checkbox" id="f_has_gems" checked><span class="box"></span><span>بژاردەی نقێمی هەیە؟</span></label>
+            <div class="reveal open" id="gemsFields">
+              <div class="field">
+                <label for="f_gems_price">نرخی نقێم (بە دینار)</label>
+                <input class="input" id="f_gems_price" type="text" inputmode="numeric" autocomplete="off" placeholder="نموونە: ٣٠٠٠٠" value="0">
+                <div class="hint" id="hint_gems_price">ئەگەر نرخەکەی بە جیا دیاری دەکرێت، ٠ بنووسە.</div>
+                <div class="field-error" data-error-for="gems_price" role="alert"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="f_thread_count">ژمارەی داوەکان <span class="req">*</span></label>
+            <input class="input" id="f_thread_count" type="text" inputmode="numeric" autocomplete="off" value="1">
+            <div class="hint">چەند داو بەکاردێت (١، ٢، ٣، ٤ …)</div>
+            <div class="field-error" data-error-for="thread_count" role="alert"></div>
+          </div>
+        </div>
+
+        <div class="progress" id="saveProgress" hidden aria-live="polite">
+          <div class="bar"><span id="progressBar"></span></div>
+          <ul id="progressSteps"></ul>
+          <div class="tech" id="progressTech" hidden></div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn" id="saveBtn">پاشەکەوتکردنی نەخش</button>
+        </div>
+      </form>
+
+      <div class="section-head">
+        <h2>نەخشە پاشەکەوتکراوەکان <span class="muted" id="productsCount"></span></h2>
+      </div>
+      <div id="productsList"></div>
+    </section>
+
+    <!-- ===================== TAB 2: ORDERS ===================== -->
+    <section id="panel-orders" role="tabpanel" aria-labelledby="tab-orders" hidden>
+      <div class="section-head" style="margin-top:0">
+        <h2>داواکارییەکانی کڕیاران</h2>
+        <button type="button" class="btn btn-ghost btn-sm" id="refreshOrders">نوێکردنەوە</button>
+      </div>
+      <div class="filters" id="orderFilters" role="group" aria-label="فلتەری داواکاری">
+        <button type="button" class="filter" data-filter="all" aria-pressed="true">هەموو <span class="muted" data-count="all"></span></button>
+        <button type="button" class="filter" data-filter="pending" aria-pressed="false">لە چاوەڕوانیدایە <span class="muted" data-count="pending"></span></button>
+        <button type="button" class="filter" data-filter="ready" aria-pressed="false">ئامادەبوو <span class="muted" data-count="ready"></span></button>
+      </div>
+      <div id="ordersList"></div>
+    </section>
+  </main>
+</template>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* =====================================================================
+     Small helpers
+     ===================================================================== */
+  const $  = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  // Every piece of dynamic text goes through esc() — customers can type anything into orders.
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  const KU_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+  const toKu = (v) => String(v).replace(/\d/g, (d) => KU_DIGITS[d]);
+  const toLatin = (s) => String(s ?? '')
+    .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+    .replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
+  const groupDigits = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '٬');
+  const fmtNum = (n) => toKu(groupDigits(Math.max(0, Math.round(Number(n) || 0))));
+  const fmtIQD = (n) => `${fmtNum(n)} دینار`;
+
+  const KU_MONTHS = ['کانوونی دووەم', 'شوبات', 'ئازار', 'نیسان', 'ئایار', 'حوزەیران',
+                     'تەمموز', 'ئاب', 'ئەیلوول', 'تشرینی یەکەم', 'تشرینی دووەم', 'کانوونی یەکەم'];
+  function fmtDate(iso) {
+    const d = new Date(iso);
+    if (isNaN(d)) return '';
+    const p2 = (n) => String(n).padStart(2, '0');
+    return `${toKu(d.getDate())}ی ${KU_MONTHS[d.getMonth()]} ${toKu(d.getFullYear())} · ${toKu(p2(d.getHours()))}:${toKu(p2(d.getMinutes()))}`;
+  }
+
+  // Whole number from a text box (accepts Latin, Arabic-Indic and Persian digits, and thousands separators)
+  function parseWhole(raw, { min = 0, max = 2147483647 } = {}) {
+    const s = toLatin(raw).replace(/[,\s٬،]/g, '').trim();
+    if (!/^\d+$/.test(s)) return null;
+    const n = Number(s);
+    if (!Number.isSafeInteger(n) || n < min || n > max) return null;
+    return n;
+  }
+
+  const COLOR_DOTS = {
+    'زێڕی': '#C9A24B', 'زیوی': '#C0C0C0', 'سوور': '#C62828', 'مارۆنی': '#6D1F2F', 'سەوز': '#2E7D4F',
+    'ڕەش': '#111111', 'شینی تۆخ': '#1B2A4E', 'پەمەیی': '#E8A0B4', 'کرێمی': '#F3EAD3', 'قاوەیی': '#6B4423'
+  };
+
+  const randId = () => (window.crypto && crypto.randomUUID)
+    ? crypto.randomUUID().replace(/-/g, '').slice(0, 10)
+    : Math.random().toString(36).slice(2, 12);
+
+  function toast(msg, type = 'ok', ms = 4000) {
+    const box = $('#toasts');
+    const el = document.createElement('div');
+    el.className = 'toast' + (type === 'error' ? ' error' : '');
+    el.textContent = msg;
+    box.appendChild(el);
+    setTimeout(() => el.remove(), ms);
+  }
+
+  function confirmDialog({ title, message, confirmText = 'بەڵێ', cancelText = 'پاشگەزبوونەوە', danger = false }) {
+    return new Promise((resolve) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'dlg-backdrop';
+      wrap.innerHTML =
+        `<div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dlgT" aria-describedby="dlgM">
+           <h3 id="dlgT">${esc(title)}</h3>
+           <p id="dlgM">${esc(message)}</p>
+           <div class="dlg-actions">
+             <button type="button" class="btn ${danger ? 'btn-danger' : ''}" data-ok>${esc(confirmText)}</button>
+             <button type="button" class="btn btn-ghost" data-cancel>${esc(cancelText)}</button>
+           </div>
+         </div>`;
+      const done = (val) => { document.removeEventListener('keydown', onKey); wrap.remove(); resolve(val); };
+      const onKey = (e) => { if (e.key === 'Escape') done(false); };
+      wrap.addEventListener('click', (e) => { if (e.target === wrap) done(false); });
+      $('[data-ok]', wrap).addEventListener('click', () => done(true));
+      $('[data-cancel]', wrap).addEventListener('click', () => done(false));
+      document.addEventListener('keydown', onKey);
+      document.body.appendChild(wrap);
+      $('[data-cancel]', wrap).focus();
+    });
+  }
+
+  /* =====================================================================
+     State & view switching
+     ===================================================================== */
+  const state = {
+    userId: null, rendered: false,
+    products: [], orders: [],
+    productsLoaded: false, ordersLoaded: false,
+    orderFilter: 'all', saving: false,
+    files: { chest: null, sleeve: null },
+    previewUrls: { chest: null, sleeve: null },
+    busyOrders: new Set()
+  };
+
+  const views = {
+    boot: $('#boot'), config: $('#config-error'), login: $('#login-view'), dash: $('#dashboard-root')
+  };
+  function showView(name) {
+    Object.entries(views).forEach(([k, el]) => { el.hidden = k !== name; });
+  }
+
+  /* =====================================================================
+     AUTH
+     ===================================================================== */
+  function loginErrorText(err) {
+    const msg = String((err && err.message) || '');
+    if (/invalid login credentials|invalid credentials/i.test(msg) || (err && err.status === 400)) return 'ئیمەیڵ یان وشەی نهێنی هەڵەیە.';
+    if (/email not confirmed/i.test(msg)) return 'ئیمەیڵەکە پشتڕاست نەکراوەتەوە.';
+    if (/rate limit|too many|429/i.test(msg) || (err && err.status === 429)) return 'هەوڵی زۆر درا، کەمێک چاوەڕێ بکە و دووبارە هەوڵ بدەرەوە.';
+    if (/fetch|network|failed to/i.test(msg)) return 'پەیوەندی بە ئینتەرنێتەوە نییە، دووبارە هەوڵ بدەرەوە.';
+    return 'چوونەژوورەوە سەرنەکەوت. تکایە دووبارە هەوڵ بدەرەوە.';
+  }
+
+  function bindLogin() {
+    const form = $('#loginForm'), emailEl = $('#loginEmail'), passEl = $('#loginPassword');
+    const errEl = $('#loginError'), btn = $('#loginBtn');
+    $('#loginShop').textContent = SHOP_NAME;
+
+    const setError = (m) => { errEl.textContent = m || ''; errEl.hidden = !m; };
+    const setBusy = (b) => { btn.disabled = b; btn.textContent = b ? 'تکایە چاوەڕێ بکە…' : 'چوونەژوورەوە'; };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = emailEl.value.trim(), password = passEl.value;
+      if (!email || !password) { setError('تکایە ئیمەیڵ و وشەی نهێنی بنووسە.'); return; }
+      setError(''); setBusy(true);
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        passEl.value = '';
+        handleAuth(data.session);
+      } catch (err) {
+        setError(loginErrorText(err));
+      } finally {
+        setBusy(false);
+      }
+    });
+  }
+
+  function handleAuth(session) {
+    const uid = (session && session.user && session.user.id) || null;
+    if (state.rendered && uid === state.userId) return;      // nothing changed (token refresh etc.)
+    state.userId = uid;
+    state.rendered = true;
+    if (uid) showDashboard(session.user); else showLogin();
+  }
+
+  function resetState() {
+    ['chest', 'sleeve'].forEach((k) => { if (state.previewUrls[k]) URL.revokeObjectURL(state.previewUrls[k]); });
+    state.products = []; state.orders = [];
+    state.productsLoaded = false; state.ordersLoaded = false;
+    state.files = { chest: null, sleeve: null };
+    state.previewUrls = { chest: null, sleeve: null };
+    state.orderFilter = 'all'; state.saving = false;
+    state.busyOrders.clear();
+  }
+
+  function showLogin() {
+    resetState();
+    views.dash.replaceChildren();          // nothing from the dashboard stays in the page
+    $('#loginEmail').value = ''; $('#loginPassword').value = '';
+    $('#loginError').hidden = true;
+    showView('login');
+  }
+
+  async function logout() {
+    try { await supabaseClient.auth.signOut(); } catch (e) { console.warn(e); }
+    handleAuth(null);
+  }
+
+  /* =====================================================================
+     DASHBOARD
+     ===================================================================== */
+  function showDashboard(user) {
+    resetState();
+    const frag = $('#dashboard-template').content.cloneNode(true);
+    views.dash.replaceChildren(frag);
+    showView('dash');
+
+    $$('[data-shop-name]', views.dash).forEach((el) => { el.textContent = SHOP_NAME; });
+    $('#whoEmail', views.dash).textContent = user.email || '';
+    $('#logoutBtn', views.dash).addEventListener('click', logout);
+
+    bindTabs();
+    bindDesignForm();
+    bindProductList();
+    bindOrders();
+
+    loadProducts();
+    loadOrders(true);
+  }
+
+  function bindTabs() {
+    const tabs = $$('.tab', views.dash);
+    tabs.forEach((tab) => tab.addEventListener('click', () => {
+      const name = tab.dataset.tab;
+      tabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+      $('#panel-designs').hidden = name !== 'designs';
+      $('#panel-orders').hidden = name !== 'orders';
+      if (name === 'orders') loadOrders();
+    }));
+  }
+
+  /* ---------------------------------------------------------------------
+     Image handling: resize + re-encode on the phone before uploading
+     (fast uploads, small files, HEIC/odd formats become normal JPEG)
+     --------------------------------------------------------------------- */
+  const MAX_RAW_BYTES = 30 * 1024 * 1024;
+
+  async function decodeImage(file) {
+    if ('createImageBitmap' in window) {
+      for (const opts of [{ imageOrientation: 'from-image' }, undefined]) {
+        try {
+          const bmp = opts ? await createImageBitmap(file, opts) : await createImageBitmap(file);
+          return { source: bmp, width: bmp.width, height: bmp.height, release: () => { try { bmp.close(); } catch (_) {} } };
+        } catch (_) { /* try next strategy */ }
+      }
+    }
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => resolve({ source: img, width: img.naturalWidth, height: img.naturalHeight, release: () => URL.revokeObjectURL(url) });
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('DECODE_FAILED')); };
+      img.src = url;
+    });
+  }
+
+  async function prepareImage(file, maxSide = 1600) {
+    let img;
+    try {
+      img = await decodeImage(file);
+    } catch (_) {
+      const okTypes = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+      if (okTypes[file.type]) return { blob: file, contentType: file.type, ext: okTypes[file.type] };
+      throw new Error('ئەم جۆرە وێنەیە پشتگیری ناکرێت. تکایە وێنەی JPG یان PNG هەڵبژێرە.');
+    }
+    try {
+      const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+      const w = Math.max(1, Math.round(img.width * scale));
+      const h = Math.max(1, Math.round(img.height * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img.source, 0, 0, w, h);
+      const blob = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', 0.88));
+      if (!blob) throw new Error('نەتوانرا وێنەکە ئامادە بکرێت.');
+      return { blob, contentType: 'image/jpeg', ext: 'jpg' };
+    } finally {
+      img.release();
+    }
+  }
+
+  async function uploadImage(file, folder) {
+    const prepared = await prepareImage(file);
+    const path = `${folder}/${Date.now()}-${randId()}.${prepared.ext}`;
+    const { error } = await supabaseClient.storage.from(STORAGE_BUCKET)
+      .upload(path, prepared.blob, { contentType: prepared.contentType, cacheControl: '31536000', upsert: false });
+    if (error) throw error;
+    const { data } = supabaseClient.storage.from(STORAGE_BUCKET).getPublicUrl(path);
+    return { path, url: data.publicUrl };
+  }
+
+  function pathFromPublicUrl(url) {
+    const marker = `/object/public/${STORAGE_BUCKET}/`;
+    const s = String(url || '');
+    const i = s.indexOf(marker);
+    if (i < 0) return null;
+    try { return decodeURIComponent(s.slice(i + marker.length).split('?')[0]); } catch (_) { return null; }
+  }
+
+  /* ---------------------------------------------------------------------
+     Design form
+     --------------------------------------------------------------------- */
+  function bindDesignForm() {
+    const form = $('#designForm');
+    const priceHint = (inputId, hintId, emptyText = '') => {
+      const input = $(inputId), hint = $(hintId);
+      const update = () => {
+        const n = parseWhole(input.value);
+        hint.textContent = (input.value.trim() === '' || n === null) ? emptyText : `= ${fmtIQD(n)}`;
+      };
+      input.addEventListener('input', update);
+      update();
+    };
+    priceHint('#f_base_price', '#hint_base_price');
+    priceHint('#f_sleeve_price', '#hint_sleeve_price');
+    const gemsHintDefault = $('#hint_gems_price').textContent;
+    priceHint('#f_gems_price', '#hint_gems_price', gemsHintDefault);
+
+    $('#f_has_sleeves').addEventListener('change', (e) => $('#sleeveFields').classList.toggle('open', e.target.checked));
+    $('#f_has_gems').addEventListener('change', (e) => $('#gemsFields').classList.toggle('open', e.target.checked));
+
+    bindUploader('chest');
+    bindUploader('sleeve');
+    form.addEventListener('submit', onSaveDesign);
+  }
+
+  function setUploaderStatus(key, text, ok = false) {
+    const el = $(`#status_${key}`);
+    el.textContent = text;
+    el.classList.toggle('ok', ok);
+  }
+
+  function clearUploader(key) {
+    if (state.previewUrls[key]) URL.revokeObjectURL(state.previewUrls[key]);
+    state.previewUrls[key] = null;
+    state.files[key] = null;
+    const input = $(`#file_${key}`);
+    if (input) input.value = '';
+    $(`#preview_${key}`).innerHTML = '<span>وێنە نییە</span>';
+    setUploaderStatus(key, key === 'chest' ? 'لە مۆبایل یان کۆمپیوتەرەکەتەوە' : 'بۆ پیشاندانی بە کڕیار');
+  }
+
+  // Show the local (not yet saved) photo again, e.g. after a failed save
+  function restorePreview(key) {
+    const file = state.files[key], url = state.previewUrls[key];
+    if (!file || !url) return;
+    $(`#preview_${key}`).innerHTML = `<img alt="پێشبینینی وێنە" src="${url}">`;
+    setUploaderStatus(key, file.name);
+  }
+
+  function bindUploader(key) {
+    const input = $(`#file_${key}`);
+    input.addEventListener('change', () => {
+      const file = input.files && input.files[0];
+      if (!file) { clearUploader(key); return; }
+      setFieldError(key, '');
+      if (!file.type.startsWith('image/') && !/\.(jpe?g|png|webp|heic|heif)$/i.test(file.name)) {
+        clearUploader(key); setFieldError(key, 'تکایە تەنها فایلی وێنە هەڵبژێرە.'); return;
+      }
+      if (file.size > MAX_RAW_BYTES) {
+        clearUploader(key); setFieldError(key, 'قەبارەی وێنەکە زۆر گەورەیە (زیاتر لە ٣٠ مێگابایت).'); return;
+      }
+      if (state.previewUrls[key]) URL.revokeObjectURL(state.previewUrls[key]);
+      state.files[key] = file;
+      const url = URL.createObjectURL(file);
+      state.previewUrls[key] = url;
+      $(`#preview_${key}`).innerHTML = `<img alt="پێشبینینی وێنە" src="${url}">`;
+      setUploaderStatus(key, file.name);
+    });
+  }
+
+  function setFieldError(name, msg) {
+    const el = $(`[data-error-for="${name}"]`);
+    if (el) el.textContent = msg || '';
+    const map = { name: '#f_name', base_price: '#f_base_price', sleeve_price: '#f_sleeve_price', gems_price: '#f_gems_price', thread_count: '#f_thread_count' };
+    if (map[name]) $(map[name]).classList.toggle('invalid', !!msg);
+  }
+
+  function clearAllErrors() {
+    ['name', 'chest', 'base_price', 'sleeve', 'sleeve_price', 'gems_price', 'thread_count'].forEach((n) => setFieldError(n, ''));
+  }
+
+  function renderProgress(steps) {
+    $('#saveProgress').hidden = false;
+    $('#progressTech').hidden = true;
+    $('#progressSteps').innerHTML = steps
+      .map((s) => `<li data-step="${esc(s.id)}"><span class="dot"></span><span>${esc(s.label)}</span></li>`).join('');
+    updateProgressBar();
+  }
+  function setStep(id, status) {
+    const li = $(`#progressSteps [data-step="${id}"]`);
+    if (li) li.className = status;
+    updateProgressBar();
+  }
+  function updateProgressBar() {
+    const all = $$('#progressSteps li'), done = $$('#progressSteps li.done').length;
+    $('#progressBar').style.width = all.length ? `${Math.round((done / all.length) * 100)}%` : '0%';
+  }
+
+  async function onSaveDesign(e) {
+    e.preventDefault();
+    if (state.saving) return;
+    clearAllErrors();
+
+    const name = $('#f_name').value.trim();
+    const basePrice = parseWhole($('#f_base_price').value);
+    const hasSleeves = $('#f_has_sleeves').checked;
+    const sleevePrice = hasSleeves ? ($('#f_sleeve_price').value.trim() === '' ? 0 : parseWhole($('#f_sleeve_price').value)) : 0;
+    const hasGems = $('#f_has_gems').checked;
+    const gemsPrice = hasGems ? ($('#f_gems_price').value.trim() === '' ? 0 : parseWhole($('#f_gems_price').value)) : 0;
+    const threadCount = parseWhole($('#f_thread_count').value, { min: 1, max: 20 });
+
+    let firstBad = null;
+    const bad = (field, msg, focusSel) => { setFieldError(field, msg); if (!firstBad) firstBad = focusSel; };
+    if (!name) bad('name', 'تکایە ناوی نەخش بنووسە.', '#f_name');
+    if (!state.files.chest) bad('chest', 'تکایە وێنەی نەخشی سنگ هەڵبژێرە.', '#file_chest');
+    if (basePrice === null) bad('base_price', 'تکایە نرخێکی دروست بنووسە (ژمارەی تەواو، ٠ یان زیاتر).', '#f_base_price');
+    if (hasSleeves && sleevePrice === null) bad('sleeve_price', 'نرخی سەرقۆڵ دەبێت ژمارەی تەواو بێت (٠ یان زیاتر).', '#f_sleeve_price');
+    if (hasGems && gemsPrice === null) bad('gems_price', 'نرخی نقێم دەبێت ژمارەی تەواو بێت (٠ یان زیاتر).', '#f_gems_price');
+    if (threadCount === null) bad('thread_count', 'ژمارەی داوەکان دەبێت لە ١ بۆ ٢٠ بێت.', '#f_thread_count');
+    if (firstBad) { const el = $(firstBad); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus({ preventScroll: true }); return; }
+
+    const sleeveFile = hasSleeves ? state.files.sleeve : null;
+    const uploadedPaths = [];
+    state.saving = true;
+    const saveBtn = $('#saveBtn');
+    saveBtn.disabled = true; saveBtn.textContent = 'تکایە چاوەڕێ بکە…';
+
+    const steps = [{ id: 'chest', label: 'وێنەی سنگ ئامادە و بەرز دەکرێتەوە…' }];
+    if (sleeveFile) steps.push({ id: 'sleeve', label: 'وێنەی سەرقۆڵ ئامادە و بەرز دەکرێتەوە…' });
+    steps.push({ id: 'save', label: 'نەخشەکە پاشەکەوت دەکرێت…' });
+    renderProgress(steps);
+    let currentStep = 'chest';
+
+    try {
+      setStep('chest', 'active');
+      const chest = await uploadImage(state.files.chest, 'chest');
+      uploadedPaths.push(chest.path);
+      $('#preview_chest').innerHTML = `<img alt="" src="${esc(chest.url)}">`;
+      setUploaderStatus('chest', '✓ بەرز کرایەوە', true);
+      setStep('chest', 'done');
+
+      let sleeve = null;
+      if (sleeveFile) {
+        currentStep = 'sleeve';
+        setStep('sleeve', 'active');
+        sleeve = await uploadImage(sleeveFile, 'sleeve');
+        uploadedPaths.push(sleeve.path);
+        $('#preview_sleeve').innerHTML = `<img alt="" src="${esc(sleeve.url)}">`;
+        setUploaderStatus('sleeve', '✓ بەرز کرایەوە', true);
+        setStep('sleeve', 'done');
+      }
+
+      currentStep = 'save';
+      setStep('save', 'active');
+      const row = {
+        name,
+        chest_image_url: chest.url,
+        base_price: basePrice,
+        has_sleeves: hasSleeves,
+        sleeve_image_url: sleeve ? sleeve.url : null,
+        sleeve_price: hasSleeves ? sleevePrice : 0,
+        has_gems_option: hasGems,
+        gems_price: hasGems ? gemsPrice : 0,
+        thread_count: threadCount,
+        is_active: true
+      };
+      const { data, error } = await supabaseClient.from('products').insert(row).select().single();
+      if (error) throw error;
+      setStep('save', 'done');
+
+      state.products.unshift(data);
+      renderProducts();
+      toast('نەخشەکە بە سەرکەوتوویی زیاد کرا ✓');
+
+      setTimeout(() => {
+        $('#designForm').reset();
+        clearUploader('chest'); clearUploader('sleeve');
+        $('#sleeveFields').classList.remove('open');
+        $('#gemsFields').classList.add('open');
+        ['#f_base_price', '#f_sleeve_price', '#f_gems_price'].forEach((s) => $(s).dispatchEvent(new Event('input')));
+        $('#saveProgress').hidden = true;
+      }, 900);
+    } catch (err) {
+      console.error(err);
+      setStep(currentStep, 'error');
+      const tech = $('#progressTech');
+      tech.textContent = (err && err.message) ? err.message : String(err);
+      tech.hidden = false;
+      toast('پاشەکەوتکردن سەرنەکەوت. وردەکارییەکە لە خوارەوەی فۆرمەکە دەبینیت.', 'error', 6000);
+      if (uploadedPaths.length) {            // don't leave orphan images in Storage
+        supabaseClient.storage.from(STORAGE_BUCKET).remove(uploadedPaths).catch(() => {});
+      }
+      restorePreview('chest'); restorePreview('sleeve');
+    } finally {
+      state.saving = false;
+      saveBtn.disabled = false; saveBtn.textContent = 'پاشەکەوتکردنی نەخش';
+    }
+  }
+
+  /* ---------------------------------------------------------------------
+     Product list
+     --------------------------------------------------------------------- */
+  async function loadProducts() {
+    const box = $('#productsList');
+    box.innerHTML = '<div class="state-box"><div class="spinner" style="margin:0 auto"></div></div>';
+    const { data, error } = await supabaseClient.from('products').select('*').order('created_at', { ascending: false });
+    if (error) {
+      console.error(error);
+      box.innerHTML = `<div class="state-box">نەتوانرا نەخشەکان بار بکرێن.<br><button type="button" class="btn btn-ghost btn-sm" id="retryProducts">دووبارە هەوڵبدەرەوە</button></div>`;
+      $('#retryProducts').addEventListener('click', loadProducts);
+      return;
+    }
+    state.products = data || [];
+    state.productsLoaded = true;
+    renderProducts();
+    if (state.ordersLoaded) renderOrders();   // order cards use product prices
+  }
+
+  function renderProducts() {
+    const box = $('#productsList');
+    if (!box) return;
+    $('#productsCount').textContent = state.products.length ? `(${toKu(state.products.length)})` : '';
+    if (!state.products.length) {
+      box.innerHTML = '<div class="state-box">هێشتا هیچ نەخشێکت زیاد نەکردووە. لە فۆرمی سەرەوە یەکەم نەخش زیاد بکە.</div>';
+      return;
+    }
+    box.innerHTML = '<div class="list">' + state.products.map(productRowHTML).join('') + '</div>';
+  }
+
+  function productRowHTML(p) {
+    const sleeves = p.has_sleeves ? `بەڵێ · +${fmtIQD(p.sleeve_price)}` : 'نەخێر';
+    const gems = p.has_gems_option ? (Number(p.gems_price) > 0 ? `بەڵێ · +${fmtIQD(p.gems_price)}` : 'بەڵێ · نرخی جیاواز') : 'نەخێر';
+    const sleeveThumb = p.has_sleeves && p.sleeve_image_url
+      ? `<div class="p-thumb sm"><img src="${esc(p.sleeve_image_url)}" alt="وێنەی سەرقۆڵ" loading="lazy"></div>` : '';
+    return `
+      <article class="p-row ${p.is_active ? '' : 'is-hidden'}" data-id="${esc(p.id)}">
+        <div class="p-thumbs">
+          <div class="p-thumb"><img src="${esc(p.chest_image_url)}" alt="${esc(p.name)}" loading="lazy"></div>
+          ${sleeveThumb}
+        </div>
+        <div class="p-info">
+          <h3>${esc(p.name)}</h3>
+          <ul class="meta">
+            <li><span>نرخی سنگ:</span><b>${fmtIQD(p.base_price)}</b></li>
+            <li><span>سەرقۆڵ:</span><b>${sleeves}</b></li>
+            <li><span>نقێم:</span><b>${gems}</b></li>
+            <li><span>ژمارەی داوەکان:</span><b>${toKu(p.thread_count)}</b></li>
+          </ul>
+        </div>
+        <div class="p-actions">
+          <label class="switch">
+            <input type="checkbox" data-action="toggle" ${p.is_active ? 'checked' : ''}>
+            <span class="track"></span>
+            <span class="switch-text">${p.is_active ? 'پیشاندراوە لە فرۆشگا' : 'شاراوەیە'}</span>
+          </label>
+          <button type="button" class="btn btn-danger-ghost btn-sm" data-action="delete">پاککردنەوە</button>
+        </div>
+      </article>`;
+  }
+
+  function bindProductList() {
+    const box = $('#productsList');
+    box.addEventListener('change', (e) => {
+      const input = e.target.closest('[data-action="toggle"]');
+      if (!input) return;
+      toggleActive(input.closest('.p-row').dataset.id, input.checked, input);
+    });
+    box.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action="delete"]');
+      if (btn) deleteProduct(btn.closest('.p-row').dataset.id, btn);
+    });
+  }
+
+  async function toggleActive(id, value, input) {
+    input.disabled = true;
+    const { data, error } = await supabaseClient.from('products').update({ is_active: value }).eq('id', id).select('id,is_active');
+    input.disabled = false;
+    if (error || !data || !data.length) {
+      console.error(error);
+      input.checked = !value;
+      toast('نەتوانرا دۆخی نەخشەکە بگۆڕدرێت.', 'error');
+      return;
+    }
+    const p = state.products.find((x) => x.id === id);
+    if (p) p.is_active = value;
+    renderProducts();
+    toast(value ? 'نەخشەکە ئێستا لە فرۆشگا دەردەکەوێت.' : 'نەخشەکە شاردرایەوە.');
+  }
+
+  async function deleteProduct(id, btn) {
+    const p = state.products.find((x) => x.id === id);
+    if (!p) return;
+    const ok = await confirmDialog({
+      title: 'پاککردنەوەی نەخش',
+      message: `دڵنیایت لە پاککردنەوەی «${p.name}»؟ وێنەکانیشی دەسڕدرێنەوە و ئەم کارە ناگەڕێتەوە. داواکارییە کۆنەکان دەمێنن.`,
+      confirmText: 'بەڵێ، بیسڕەوە', danger: true
+    });
+    if (!ok) return;
+    btn.disabled = true;
+    const { data, error } = await supabaseClient.from('products').delete().eq('id', id).select('id');
+    if (error || !data || !data.length) {
+      console.error(error);
+      btn.disabled = false;
+      toast('نەتوانرا نەخشەکە بسڕدرێتەوە.', 'error');
+      return;
+    }
+    const paths = [pathFromPublicUrl(p.chest_image_url), pathFromPublicUrl(p.sleeve_image_url)].filter(Boolean);
+    if (paths.length) supabaseClient.storage.from(STORAGE_BUCKET).remove(paths).catch((e) => console.warn(e));
+    state.products = state.products.filter((x) => x.id !== id);
+    renderProducts();
+    if (state.ordersLoaded) renderOrders();
+    toast('نەخشەکە سڕایەوە.');
+  }
+
+  /* =====================================================================
+     ORDERS
+     ===================================================================== */
+  function bindOrders() {
+    $('#refreshOrders').addEventListener('click', () => loadOrders());
+    $('#orderFilters').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-filter]');
+      if (!b) return;
+      state.orderFilter = b.dataset.filter;
+      $$('#orderFilters .filter').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      renderOrders();
+    });
+    $('#ordersList').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const id = btn.closest('.order').dataset.id;
+      const act = btn.dataset.action;
+      if (act === 'ready') markReady(id);
+      else if (act === 'resend') resendMessage(id);
+      else if (act === 'revert') revertToPending(id);
+    });
+  }
+
+  async function loadOrders(silent = false) {
+    const box = $('#ordersList');
+    if (!box) return;
+    if (!silent || !state.ordersLoaded) box.innerHTML = '<div class="state-box"><div class="spinner" style="margin:0 auto"></div></div>';
+    const [ordersRes, productsRes] = await Promise.all([
+      supabaseClient.from('orders').select('*').order('created_at', { ascending: false }).limit(500),
+      state.productsLoaded ? Promise.resolve(null) : supabaseClient.from('products').select('*')
+    ]);
+    if (ordersRes.error) {
+      console.error(ordersRes.error);
+      box.innerHTML = `<div class="state-box">نەتوانرا داواکارییەکان بار بکرێن.<br><button type="button" class="btn btn-ghost btn-sm" id="retryOrders">دووبارە هەوڵبدەرەوە</button></div>`;
+      $('#retryOrders').addEventListener('click', () => loadOrders());
+      return;
+    }
+    if (productsRes && !productsRes.error && productsRes.data) { state.products = productsRes.data; state.productsLoaded = true; }
+    state.orders = ordersRes.data || [];
+    state.ordersLoaded = true;
+    renderOrders();
+  }
+
+  function updateOrderCounters() {
+    const pending = state.orders.filter((o) => o.status === 'pending').length;
+    const ready = state.orders.filter((o) => o.status === 'ready').length;
+    const badge = $('#pendingCount');
+    badge.hidden = pending === 0;
+    badge.textContent = toKu(pending);
+    $('[data-count="all"]').textContent = `(${toKu(state.orders.length)})`;
+    $('[data-count="pending"]').textContent = `(${toKu(pending)})`;
+    $('[data-count="ready"]').textContent = `(${toKu(ready)})`;
+  }
+
+  function renderOrders() {
+    const box = $('#ordersList');
+    if (!box) return;
+    updateOrderCounters();
+    const list = state.orders.filter((o) => state.orderFilter === 'all' || o.status === state.orderFilter);
+    if (!list.length) {
+      box.innerHTML = `<div class="state-box">${state.orders.length ? 'هیچ داواکارییەک لەم دۆخەدا نییە.' : 'هێشتا هیچ داواکارییەک نەهاتووە.'}</div>`;
+      return;
+    }
+    box.innerHTML = '<div class="orders">' + list.map(orderCardHTML).join('') + '</div>';
+  }
+
+  function threadsOf(o) {
+    const raw = Array.isArray(o.thread_colors) ? o.thread_colors : [];
+    return raw.map((t) => (t && typeof t === 'object') ? String(t.color ?? t.name ?? '') : String(t ?? ''));
+  }
+
+  function orderCardHTML(o) {
+    const p = state.products.find((x) => x.id === o.product_id);
+    const sleeves = o.wants_sleeves
+      ? `بەڵێ${p && Number(p.sleeve_price) > 0 ? ` (+${fmtIQD(p.sleeve_price)})` : ''}` : 'نەخێر';
+    const gems = o.wants_gems
+      ? `بەڵێ${p ? (Number(p.gems_price) > 0 ? ` (+${fmtIQD(p.gems_price)})` : ' (نرخی جیاواز)') : ''}` : 'نەخێر';
+    const chips = threadsOf(o).map((c, i) => {
+      const dot = COLOR_DOTS[c.trim()] ? `<i style="background:${COLOR_DOTS[c.trim()]}"></i>` : '';
+      return `<span class="thread-chip">${dot}داوی ${toKu(i + 1)}: <bdi>${esc(c)}</bdi></span>`;
+    }).join('') || '<span class="muted">—</span>';
+    const phoneDigits = toLatin(o.customer_phone).replace(/[^\d+]/g, '');
+    const isReady = o.status === 'ready';
+    const busy = state.busyOrders.has(o.id) ? 'disabled' : '';
+    const actions = isReady
+      ? `<button type="button" class="btn btn-ghost btn-sm" data-action="resend" ${busy}>دووبارە نامە بنێرە</button>
+         <button type="button" class="btn-link" data-action="revert" ${busy}>گەڕاندنەوە بۆ چاوەڕوانی</button>`
+      : `<button type="button" class="btn" data-action="ready" ${busy}>ئامادەبوو — نامە بنێرە بۆ کڕیار</button>`;
+    return `
+      <article class="order ${isReady ? 'ready' : 'pending'}" data-id="${esc(o.id)}">
+        <header class="order-top">
+          <div>
+            <span class="order-no">داواکاری #${toKu(o.order_number)}</span>
+            <span class="order-date">${esc(fmtDate(o.created_at))}</span>
+          </div>
+          <span class="status-badge ${isReady ? 'ready' : 'pending'}">${isReady ? 'ئامادەبوو' : 'لە چاوەڕوانیدایە'}</span>
+        </header>
+        <dl class="order-grid">
+          <div><dt>ناوی کڕیار</dt><dd><bdi>${esc(o.customer_name)}</bdi></dd></div>
+          <div><dt>ژمارەی مۆبایل</dt><dd><a href="tel:${esc(phoneDigits)}" dir="ltr">${esc(o.customer_phone)}</a></dd></div>
+          <div><dt>نەخشی هەڵبژێردراو</dt><dd><bdi>${esc(o.product_name)}</bdi></dd></div>
+          <div><dt>سەرقۆڵ</dt><dd>${sleeves}</dd></div>
+          <div><dt>نقێم</dt><dd>${gems}</dd></div>
+          <div class="wide"><dt>ڕەنگی داوەکان</dt><dd class="threads">${chips}</dd></div>
+          ${o.notes && String(o.notes).trim() ? `<div class="wide"><dt>تێبینی کڕیار</dt><dd class="note">${esc(o.notes)}</dd></div>` : ''}
+        </dl>
+        <footer class="order-bottom">
+          <div class="total">کۆی گشتی<b>${fmtIQD(o.total_price)}</b></div>
+          <div class="order-actions">${actions}</div>
+        </footer>
+      </article>`;
+  }
+
+  /* ---- WhatsApp ---- */
+  function waPhone(raw) {
+    let d = toLatin(raw).replace(/\D/g, '');
+    if (!d) return '';
+    if (d.startsWith('00')) d = d.slice(2);
+    else if (d.startsWith('0')) d = DEFAULT_COUNTRY_CODE + d.slice(1);
+    else if (!d.startsWith(DEFAULT_COUNTRY_CODE) && d.length <= 10) d = DEFAULT_COUNTRY_CODE + d;
+    return d.length >= 8 ? d : '';
+  }
+
+  function buildReadyMessage(o) {
+    return [
+      `سڵاو ${o.customer_name} ئازیز،`,
+      '',
+      `بە خۆشحاڵییەوە ڕادەگەیەنین کە داواکاری نەخشی «${o.product_name}»ی ئێوە (ژمارە ${toKu(o.order_number)}) تەواو بووە و ئامادەیە بۆ وەرگرتن.`,
+      '',
+      `کۆی گشتی: ${fmtIQD(o.total_price)}`,
+      '',
+      'بۆ هەماهەنگی وەرگرتن یان گەیاندن، تکایە لەم چاتەدا وەڵاممان بدەنەوە.',
+      '',
+      'سوپاس بۆ متمانەتان 🤍',
+      SHOP_NAME
+    ].join('\n');
+  }
+
+  const waUrlFor = (o) => `https://wa.me/${waPhone(o.customer_phone)}?text=${encodeURIComponent(buildReadyMessage(o))}`;
+
+  async function setOrderStatus(id, status) {
+    const { data, error } = await supabaseClient.from('orders').update({ status }).eq('id', id).select('id,status');
+    if (error) throw error;
+    if (!data || !data.length) throw new Error('NO_ROWS_UPDATED');
+  }
+
+  async function markReady(id) {
+    const o = state.orders.find((x) => x.id === id);
+    if (!o || state.busyOrders.has(id)) return;
+    if (!waPhone(o.customer_phone)) {
+      toast('ژمارەی مۆبایلی ئەم کڕیارە دروست نییە، ناتوانرێت نامە بنێردرێت.', 'error', 6000);
+      return;
+    }
+    state.busyOrders.add(id); renderOrders();
+    // Open the tab right now (inside the click) so phone/browser popup-blockers allow it;
+    // we point it at WhatsApp as soon as the status is saved.
+    const win = window.open('', '_blank');
+    try {
+      await setOrderStatus(id, 'ready');
+    } catch (err) {
+      console.error(err);
+      if (win) win.close();
+      state.busyOrders.delete(id); renderOrders();
+      toast('نەتوانرا دۆخی داواکارییەکە بگۆڕدرێت. تکایە دووبارە هەوڵ بدەرەوە.', 'error', 6000);
+      return;
+    }
+    o.status = 'ready';
+    state.busyOrders.delete(id); renderOrders();
+    toast('داواکارییەکە وەک «ئامادەبوو» تۆمارکرا ✓');
+    const url = waUrlFor(o);
+    if (win) { try { win.opener = null; } catch (_) {} win.location.href = url; }
+    else { window.location.href = url; }
+  }
+
+  function resendMessage(id) {
+    const o = state.orders.find((x) => x.id === id);
+    if (!o) return;
+    if (!waPhone(o.customer_phone)) { toast('ژمارەی مۆبایلی ئەم کڕیارە دروست نییە.', 'error'); return; }
+    window.open(waUrlFor(o), '_blank', 'noopener');
+  }
+
+  async function revertToPending(id) {
+    const o = state.orders.find((x) => x.id === id);
+    if (!o || state.busyOrders.has(id)) return;
+    state.busyOrders.add(id); renderOrders();
+    try {
+      await setOrderStatus(id, 'pending');
+      o.status = 'pending';
+      toast('داواکارییەکە گەڕایەوە بۆ «لە چاوەڕوانیدایە».');
+    } catch (err) {
+      console.error(err);
+      toast('نەتوانرا دۆخەکە بگۆڕدرێت.', 'error');
+    }
+    state.busyOrders.delete(id); renderOrders();
+  }
+
+  /* =====================================================================
+     BOOT
+     ===================================================================== */
+  async function init() {
+    if (typeof supabaseClient === 'undefined' || !supabaseClient) { showView('config'); return; }
+    bindLogin();
+
+    let session = null;
+    try {
+      const res = await supabaseClient.auth.getSession();
+      session = res && res.data ? res.data.session : null;
+    } catch (err) { console.warn(err); }
+    handleAuth(session);
+
+    // Keeps the screen in sync if the session ends (logout in another tab, expired refresh token…)
+    supabaseClient.auth.onAuthStateChange((_event, s) => setTimeout(() => handleAuth(s), 0));
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
