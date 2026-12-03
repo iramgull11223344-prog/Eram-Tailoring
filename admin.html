@@ -85,7 +85,7 @@
 
   .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:24px}
   .card-title{font-size:18px;font-weight:600;margin-bottom:22px}
-  .section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:36px 0 14px}
+  .section-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:36px 0 14px}
   .section-head h2{font-size:18px;font-weight:600}
   .muted{color:var(--muted)}
 
@@ -158,6 +158,17 @@
   .meta li{display:flex;gap:6px}
   .meta span{color:var(--muted)}
   .meta b{font-weight:500}
+  .opt{font-weight:400;font-size:12.5px;color:var(--muted)}
+  .code-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;margin:0 0 8px;padding:3px 12px;background:var(--yellow);color:var(--ink);border-radius:999px;font-size:12.5px;line-height:1.7}
+  .code-chip span{opacity:.72;flex:none}
+  .code-chip b{font-weight:600;letter-spacing:.2px;unicode-bidi:isolate;overflow-wrap:anywhere}
+  .search-box{position:relative;flex:1 1 240px;max-width:380px}
+  .search-box .input{height:40px;padding-inline-start:38px;-webkit-appearance:none;appearance:none}
+  .search-box svg{position:absolute;inset-inline-start:12px;top:50%;width:17px;height:17px;margin-top:-8.5px;fill:none;stroke:var(--muted);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+  .state-box .btn{margin-top:10px}
+  #f_code::placeholder{font-size:13px}
+  #f_code:placeholder-shown{direction:rtl;text-align:right}   /* empty: Kurdish hint reads right-to-left; typed codes like ER-104 follow dir="auto" */
+  @media(max-width:520px){#f_code::placeholder{font-size:11.5px}.search-box{flex:1 1 100%;max-width:none}}
   .p-actions{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:12px;border-top:1px dashed var(--line)}
   @media(min-width:760px){
     .p-row{grid-template-columns:auto 1fr auto;align-items:center}
@@ -288,10 +299,17 @@
         <h2 class="card-title">نەخشی نوێ زیاد بکە</h2>
 
         <div class="grid-2">
-          <div class="field span-2">
+          <div class="field">
             <label for="f_name">ناوی نەخش <span class="req">*</span></label>
             <input class="input" id="f_name" type="text" maxlength="120" autocomplete="off">
             <div class="field-error" data-error-for="name" role="alert"></div>
+          </div>
+
+          <div class="field">
+            <label for="f_code">کۆدی نەخش <span class="opt">(ئارەزوومەندانە)</span></label>
+            <input class="input" id="f_code" type="text" maxlength="60" dir="auto" autocomplete="off" spellcheck="false" placeholder="بۆ نموونە: ER-104 یان ناوی فایلی کۆمپیوتەر">
+            <div class="hint" id="hint_code">بۆ دۆزینەوەی ئاسانی نەخشەکە لە ئەرشیفی کۆمپیوتەرەکەت.</div>
+            <div class="field-error" data-error-for="code" role="alert"></div>
           </div>
 
           <div class="field">
@@ -397,6 +415,10 @@
 
       <div class="section-head">
         <h2>نەخشە پاشەکەوتکراوەکان <span class="muted" id="productsCount"></span></h2>
+        <div class="search-box" id="searchBox" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+          <input class="input" id="productSearch" type="search" placeholder="گەڕان بە ناو یان کۆدی نەخش…" aria-label="گەڕان بە ناو یان کۆدی نەخش" autocomplete="off" spellcheck="false" enterkeyhint="search">
+        </div>
       </div>
       <div id="productsList"></div>
     </section>
@@ -542,6 +564,7 @@
     products: [], orders: [],
     productsLoaded: false, ordersLoaded: false,
     orderFilter: 'all', saving: false,
+    query: '', hasCodeCol: false,   // hasCodeCol: does the live products table have a "code" column?
     files: { chest: null, sleeve: null },
     previewUrls: { chest: null, sleeve: null },
     busyOrders: new Set()
@@ -607,6 +630,7 @@
     state.files = { chest: null, sleeve: null };
     state.previewUrls = { chest: null, sleeve: null };
     state.orderFilter = 'all'; state.saving = false;
+    state.query = ''; state.hasCodeCol = false;
     state.busyOrders.clear();
   }
 
@@ -723,8 +747,46 @@
     const s = String(url || '');
     const i = s.indexOf(marker);
     if (i < 0) return null;
-    try { return decodeURIComponent(s.slice(i + marker.length).split('?')[0]); } catch (_) { return null; }
+    try { return decodeURIComponent(s.slice(i + marker.length).split('#')[0].split('?')[0]); } catch (_) { return null; }
   }
+
+  /* ---------------------------------------------------------------------
+     Design code (کۆدی نەخش) — the code/file name of the design in the owner's computer archive.
+     Preferred home: a text column named "code" on public.products. The live table may not have it yet,
+     and then the code is kept on the photo link as a harmless "#code=…" tail (browsers ignore it when
+     loading a picture), so saving never fails and nothing is lost. It is read back from either place.
+     --------------------------------------------------------------------- */
+  const CODE_MAX = 60;
+  const CODE_TAG = '#code=';
+  const cleanCode = (raw) => String(raw ?? '').replace(/\s+/g, ' ').trim().slice(0, CODE_MAX);
+  const stripFragment = (url) => { const t = String(url ?? ''); const i = t.indexOf('#'); return i < 0 ? t : t.slice(0, i); };
+  function codeFromUrl(url) {
+    const t = String(url ?? ''); const i = t.indexOf(CODE_TAG);
+    if (i < 0) return '';
+    try { return cleanCode(decodeURIComponent(t.slice(i + CODE_TAG.length))); } catch (_) { return ''; }
+  }
+  const designCode = (p) => cleanCode(p && p.code) || codeFromUrl(p && p.chest_image_url);
+  // The table has a code column when the rows we read back carry a "code" key.
+  function noteProducts(rows) {
+    if (Array.isArray(rows) && rows.length) state.hasCodeCol = rows.some((r) => r && Object.prototype.hasOwnProperty.call(r, 'code'));
+  }
+  const isMissingCodeColumn = (e) => !!e && (e.code === 'PGRST204' || e.code === '42703' ||
+    (/\bcode\b/i.test(String(e.message || '')) && /column|schema cache/i.test(String(e.message || ''))));
+
+  // Search: ignores case, Arabic-Indic digits, ي/ك variants, and spaces/dashes inside codes (er104 finds ER-104).
+  const fold = (t) => toLatin(String(t ?? '')).toLowerCase().replace(/[يى]/g, 'ی').replace(/ك/g, 'ک');
+  const tidy = (t) => fold(t).replace(/\s+/g, ' ').trim();
+  const loose = (t) => fold(t).replace(/[\s\-_.\/\\]+/g, '');
+  function matchesQuery(p, q) {
+    const tokens = tidy(q).split(' ').filter(Boolean);
+    if (!tokens.length) return true;
+    const fields = [p.name, designCode(p)];
+    const norm = fields.map(tidy), lo = fields.map(loose);
+    const whole = loose(q);
+    return tokens.every((tk) => norm.some((f) => f.includes(tk)) || lo.some((f) => f.includes(loose(tk)) && loose(tk)))
+      || (whole && lo.some((f) => f.includes(whole)));
+  }
+  const sameCode = (a, b) => { const x = loose(a); return !!x && x === loose(b); };
 
   /* ---------------------------------------------------------------------
      Design form
@@ -897,12 +959,12 @@
   function setFieldError(name, msg) {
     const el = $(`[data-error-for="${name}"]`);
     if (el) el.textContent = msg || '';
-    const map = { name: '#f_name', base_price: '#f_base_price', sleeve_price: '#f_sleeve_price', gems_price: '#f_gems_price', thread_count: '#f_thread_count' };
+    const map = { name: '#f_name', code: '#f_code', base_price: '#f_base_price', sleeve_price: '#f_sleeve_price', gems_price: '#f_gems_price', thread_count: '#f_thread_count' };
     if (map[name]) $(map[name]).classList.toggle('invalid', !!msg);
   }
 
   function clearAllErrors() {
-    ['name', 'chest', 'base_price', 'sleeve', 'sleeve_price', 'gems_price', 'thread_count'].forEach((n) => setFieldError(n, ''));
+    ['name', 'code', 'chest', 'base_price', 'sleeve', 'sleeve_price', 'gems_price', 'thread_count'].forEach((n) => setFieldError(n, ''));
   }
 
   function renderProgress(steps) {
@@ -928,6 +990,7 @@
     clearAllErrors();
 
     const name = $('#f_name').value.trim();
+    const code = cleanCode($('#f_code').value);
     const basePrice = parseWhole($('#f_base_price').value);
     const hasSleeves = $('#f_has_sleeves').checked;
     const sleevePrice = hasSleeves ? ($('#f_sleeve_price').value.trim() === '' ? 0 : parseWhole($('#f_sleeve_price').value)) : 0;
@@ -948,6 +1011,15 @@
     const sleeveFile = hasSleeves ? state.files.sleeve : null;
     const uploadedPaths = [];
     state.saving = true;
+    const dup = code ? state.products.find((x) => sameCode(designCode(x), code)) : null;
+    if (dup) {   // same code twice would make the archive lookup ambiguous: ask once
+      const ok = await confirmDialog({
+        title: 'کۆدی دووبارە',
+        message: `کۆدی «${code}» پێشتر بۆ نەخشی «${dup.name}» بەکارهاتووە. دەتەوێت هەر بەردەوام بیت؟`,
+        confirmText: 'بەڵێ، بەردەوام بە'
+      });
+      if (!ok) { state.saving = false; $('#f_code').focus(); return; }
+    }
     const saveBtn = $('#saveBtn');
     saveBtn.disabled = true; saveBtn.textContent = 'تکایە چاوەڕێ بکە…';
 
@@ -990,8 +1062,16 @@
         thread_count: threadCount,
         is_active: true
       };
-      const { data, error } = await sb.from('products').insert(row).select().single();
+      // With a code: use the "code" column when the table has it, otherwise keep it on the photo link (see above).
+      const rowFor = (withColumn) => !code ? row : (withColumn ? { ...row, code } : { ...row, chest_image_url: chest.url + CODE_TAG + encodeURIComponent(code) });
+      let res = await sb.from('products').insert(rowFor(state.hasCodeCol)).select().single();
+      if (res.error && code && state.hasCodeCol && isMissingCodeColumn(res.error)) {   // column vanished: retry the safe way
+        state.hasCodeCol = false;
+        res = await sb.from('products').insert(rowFor(false)).select().single();
+      }
+      const { data, error } = res;
       if (error) throw error;
+      noteProducts([data]);
       setStep('save', 'done');
 
       state.products.unshift(data);
@@ -1038,6 +1118,7 @@
     }
     state.products = data || [];
     state.productsLoaded = true;
+    noteProducts(state.products);
     renderProducts();
     if (state.ordersLoaded) renderOrders();   // order cards use product prices
   }
@@ -1045,27 +1126,37 @@
   function renderProducts() {
     const box = $('#productsList');
     if (!box) return;
-    $('#productsCount').textContent = state.products.length ? `(${toKu(state.products.length)})` : '';
-    if (!state.products.length) {
+    const all = state.products, q = state.query.trim();
+    const shown = q ? all.filter((p) => matchesQuery(p, q)) : all;
+    const sb_ = $('#searchBox'); if (sb_) sb_.hidden = !all.length;
+    $('#productsCount').textContent = all.length ? (q ? `(${toKu(shown.length)} لە ${toKu(all.length)})` : `(${toKu(all.length)})`) : '';
+    if (!all.length) {
       box.innerHTML = '<div class="state-box">هێشتا هیچ نەخشێکت زیاد نەکردووە. لە فۆرمی سەرەوە یەکەم نەخش زیاد بکە.</div>';
       return;
     }
-    box.innerHTML = '<div class="list">' + state.products.map(productRowHTML).join('') + '</div>';
+    if (!shown.length) {
+      box.innerHTML = `<div class="state-box">هیچ نەخشێک بۆ «<bdi>${esc(q)}</bdi>» نەدۆزرایەوە.<br><button type="button" class="btn btn-ghost btn-sm" data-action="clear-search">پاککردنەوەی گەڕان</button></div>`;
+      return;
+    }
+    box.innerHTML = '<div class="list">' + shown.map(productRowHTML).join('') + '</div>';
   }
 
   function productRowHTML(p) {
     const sleeves = p.has_sleeves ? `بەڵێ · +${fmtIQD(p.sleeve_price)}` : 'نەخێر';
     const gems = p.has_gems_option ? (Number(p.gems_price) > 0 ? `بەڵێ · +${fmtIQD(p.gems_price)}` : 'بەڵێ · نرخی جیاواز') : 'نەخێر';
     const sleeveThumb = p.has_sleeves && p.sleeve_image_url
-      ? `<div class="p-thumb sm"><img src="${esc(p.sleeve_image_url)}" alt="وێنەی سەرقۆڵ" loading="lazy"></div>` : '';
+      ? `<div class="p-thumb sm"><img src="${esc(stripFragment(p.sleeve_image_url))}" alt="وێنەی سەرقۆڵ" loading="lazy"></div>` : '';
+    const code = designCode(p);
+    const codeChip = code ? `<div class="code-chip"><span>کۆدی نەخش:</span><b dir="auto">${esc(code)}</b></div>` : '';
     return `
       <article class="p-row ${p.is_active ? '' : 'is-hidden'}" data-id="${esc(p.id)}">
         <div class="p-thumbs">
-          <div class="p-thumb"><img src="${esc(p.chest_image_url)}" alt="${esc(p.name)}" loading="lazy"></div>
+          <div class="p-thumb"><img src="${esc(stripFragment(p.chest_image_url))}" alt="${esc(p.name)}" loading="lazy"></div>
           ${sleeveThumb}
         </div>
         <div class="p-info">
           <h3>${esc(p.name)}</h3>
+          ${codeChip}
           <ul class="meta">
             <li><span>نرخی سنگ:</span><b>${fmtIQD(p.base_price)}</b></li>
             <li><span>سەرقۆڵ:</span><b>${sleeves}</b></li>
@@ -1093,8 +1184,13 @@
     });
     box.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-action="delete"]');
-      if (btn) deleteProduct(btn.closest('.p-row').dataset.id, btn);
+      if (btn) { deleteProduct(btn.closest('.p-row').dataset.id, btn); return; }
+      if (e.target.closest('[data-action="clear-search"]')) setQuery('', true);
     });
+    const search = $('#productSearch');
+    const setQuery = (v, focus) => { state.query = v; search.value = v; renderProducts(); if (focus) search.focus(); };
+    search.addEventListener('input', () => { state.query = search.value; renderProducts(); });
+    search.addEventListener('keydown', (e) => { if (e.key === 'Escape' && search.value) { e.preventDefault(); setQuery('', false); } });
   }
 
   async function toggleActive(id, value, input) {
@@ -1175,7 +1271,7 @@
       $('#retryOrders').addEventListener('click', () => loadOrders());
       return;
     }
-    if (productsRes && !productsRes.error && productsRes.data) { state.products = productsRes.data; state.productsLoaded = true; }
+    if (productsRes && !productsRes.error && productsRes.data) { state.products = productsRes.data; state.productsLoaded = true; noteProducts(state.products); }
     state.orders = ordersRes.data || [];
     state.ordersLoaded = true;
     renderOrders();
@@ -1244,6 +1340,7 @@
           <div><dt>ناوی کڕیار</dt><dd><bdi>${esc(o.customer_name)}</bdi></dd></div>
           <div><dt>ژمارەی مۆبایل</dt><dd><a href="tel:${esc(phoneDigits)}" dir="ltr">${esc(o.customer_phone)}</a></dd></div>
           <div><dt>نەخشی هەڵبژێردراو</dt><dd><bdi>${esc(o.product_name)}</bdi></dd></div>
+          ${p && designCode(p) ? `<div><dt>کۆدی نەخش</dt><dd><bdi dir="auto">${esc(designCode(p))}</bdi></dd></div>` : ''}
           <div><dt>سەرقۆڵ</dt><dd>${sleeves}</dd></div>
           <div><dt>نقێم</dt><dd>${gems}</dd></div>
           <div class="wide"><dt>ڕەنگی داوەکان</dt><dd class="threads">${chips}</dd></div>
