@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
-<meta name="theme-color" content="#FAF9F6">
+<meta name="theme-color" content="#521D36">
 <title>بەڕێوەبەر — نەخش و بەرگدرووی ئیرەم</title>
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,8 +12,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
   :root{
-    --ivory:#FAF9F6; --white:#FFFFFF; --line:#E7E2D8; --ink:#18181B; --muted:#77736B;
-    --gold:#B69148; --gold-ink:#8A6A27; --danger:#A33A3A; --ok:#3B6B4B;
+    --ivory:#F8EFDE; --white:#FFFBF2; --line:#E3D2B6; --ink:#240B17; --muted:#6F5160;
+    --aub:#521D36; --plum:#682746; --yellow:#DBE117;   /* Aubergine / Cream / Optic Yellow, same palette as the storefront */
+    --gold:#DBE117; --gold-ink:#682746; --danger:#A33A3A; --ok:#3B6B4B;
     --radius:4px;
     --font:'Vazirmatn', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
   }
@@ -27,18 +28,20 @@
 
   .screen{min-height:100vh;min-height:100dvh}
   .center{display:flex;align-items:center;justify-content:center;padding:24px}
-  .spinner{width:28px;height:28px;border:2px solid var(--line);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite}
+  .spinner{width:28px;height:28px;border:2px solid var(--line);border-top-color:var(--aub);border-radius:50%;animation:spin .8s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
 
   /* ---------- Buttons & inputs ---------- */
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:8px 22px;border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:var(--radius);cursor:pointer;font-weight:500;text-decoration:none;transition:background .2s,border-color .2s,color .2s,opacity .2s}
-  .btn:hover:not(:disabled){background:var(--gold);border-color:var(--gold)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:8px 22px;border:1px solid var(--aub);background:var(--aub);color:#F8EFDE;border-radius:var(--radius);cursor:pointer;font-weight:500;text-decoration:none;transition:background .2s,border-color .2s,color .2s,opacity .2s}
+  .btn:hover:not(:disabled){background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
+  .btn-notify{background:var(--yellow);border-color:var(--aub);color:var(--ink);font-weight:600}
+  .btn-notify:hover:not(:disabled){background:var(--aub);border-color:var(--aub);color:#F8EFDE}
   .btn:disabled{opacity:.5;cursor:not-allowed}
-  .btn:focus-visible,.tab:focus-visible,.filter:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-  .btn-ghost{background:transparent;color:var(--ink);border-color:var(--line)}
-  .btn-ghost:hover:not(:disabled){background:transparent;border-color:var(--ink);color:var(--ink)}
+  .btn:focus-visible,.tab:focus-visible,.filter:focus-visible{outline:2px solid var(--aub);outline-offset:2px}
+  .btn-ghost{background:transparent;color:var(--aub);border-color:var(--line)}
+  .btn-ghost:hover:not(:disabled){background:transparent;border-color:var(--aub);color:var(--aub)}
   .btn-danger{background:var(--danger);border-color:var(--danger)}
-  .btn-danger:hover:not(:disabled){background:#8a2e2e;border-color:#8a2e2e}
+  .btn-danger:hover:not(:disabled){background:#8a2e2e;border-color:#8a2e2e;color:#fff}
   .btn-danger-ghost{background:transparent;color:var(--danger);border-color:#E3C7C7}
   .btn-danger-ghost:hover:not(:disabled){background:transparent;color:var(--danger);border-color:var(--danger)}
   .btn-sm{min-height:36px;padding:4px 14px;font-size:13px}
@@ -50,7 +53,7 @@
   .field > label,.label{font-size:13.5px;font-weight:500}
   .req{color:var(--gold-ink)}
   .input{width:100%;height:46px;padding:0 14px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);outline:none;transition:border-color .2s,box-shadow .2s}
-  .input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(182,145,72,.15)}
+  .input:focus{border-color:var(--aub);box-shadow:0 0 0 3px rgba(82,29,54,.14)}
   .input.invalid{border-color:var(--danger)}
   .input.ltr{direction:ltr;text-align:left}
   .hint{font-size:12.5px;color:var(--muted);min-height:1.2em}
@@ -64,7 +67,7 @@
   .login-card .sub{color:var(--muted);font-size:14px;margin-bottom:28px}
   .login-card form{display:flex;flex-direction:column;gap:18px}
   .alert{padding:11px 14px;border:1px solid #E3C7C7;background:#FBF3F3;color:var(--danger);border-radius:var(--radius);font-size:13.5px}
-  .rule{width:36px;height:1px;background:var(--gold);margin:0 0 18px}
+  .rule{width:36px;height:1px;background:var(--aub);margin:0 0 18px}
 
   /* ---------- Dashboard shell ---------- */
   .topbar{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
@@ -77,8 +80,8 @@
   .tabs{display:flex;border-bottom:1px solid var(--line);margin:20px 0 28px}
   .tab{flex:1;padding:14px 8px;background:none;border:none;border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer;color:var(--muted);font-weight:500;font-size:14.5px;transition:color .2s,border-color .2s;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;text-align:center}
   .tab:hover{color:var(--ink)}
-  .tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--gold)}
-  .count{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--gold);color:#fff;font-size:12px;font-weight:600}
+  .tab[aria-selected="true"]{color:var(--aub);border-bottom-color:var(--aub)}
+  .count{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--yellow);color:var(--ink);font-size:12px;font-weight:600}
 
   .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:24px}
   .card-title{font-size:18px;font-weight:600;margin-bottom:22px}
@@ -94,23 +97,35 @@
   .check{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-weight:500;user-select:none}
   .check input{position:absolute;opacity:0;width:1px;height:1px}
   .check .box{width:20px;height:20px;border:1px solid var(--ink);border-radius:2px;background:#fff;position:relative;flex:none;transition:background .2s}
-  .check input:checked + .box{background:var(--ink)}
+  .check input:checked + .box{background:var(--aub);border-color:var(--aub)}
   .check input:checked + .box::after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
-  .check input:focus-visible + .box{outline:2px solid var(--gold);outline-offset:2px}
+  .check input:focus-visible + .box{outline:2px solid var(--aub);outline-offset:2px}
   .reveal{display:none;margin-top:16px;padding-top:16px;border-top:1px solid var(--line);grid-template-columns:1fr;gap:20px}
   .reveal.open{display:grid;animation:fade .25s ease}
   @media(min-width:720px){.reveal.open{grid-template-columns:1fr 1fr}}
   @keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 
-  .uploader{position:relative;display:flex;align-items:center;gap:14px;padding:12px;border:1px dashed #D5CEBF;border-radius:var(--radius);background:#fff;cursor:pointer;transition:border-color .2s}
-  .uploader:hover,.uploader:focus-within{border-color:var(--gold)}
-  .uploader input{position:absolute;opacity:0;width:1px;height:1px}
+  /* Photo picker: a live preview + two clear controls (camera / gallery) */
+  .uploader{display:flex;align-items:flex-start;gap:14px;padding:12px;border:1px dashed #D5CEBF;border-radius:var(--radius);background:#fff;transition:border-color .2s}
+  .uploader:hover,.uploader:focus-within{border-color:var(--aub)}
   .uploader .preview{width:84px;height:104px;flex:none;border:1px solid var(--line);background:var(--ivory);display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:12px;color:var(--muted);text-align:center;padding:4px}
   .uploader .preview img{width:100%;height:100%;object-fit:cover;display:block}
-  .uploader-text{display:flex;flex-direction:column;gap:2px;min-width:0}
-  .uploader-text strong{font-weight:500;font-size:14px}
-  .uploader-text small{color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}
-  .uploader-text small.ok{color:var(--ok)}
+  .uploader-body{display:flex;flex-direction:column;gap:8px;min-width:0;flex:1}
+  .uploader-actions{display:flex;flex-wrap:wrap;gap:8px}
+  .pick{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:6px 16px;border:1px solid var(--aub);border-radius:var(--radius);background:var(--aub);color:#F8EFDE;font-size:14px;font-weight:500;line-height:1.4;cursor:pointer;user-select:none;transition:background-color .2s,border-color .2s,color .2s}
+  .pick{-webkit-tap-highlight-color:transparent}
+  .pick svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .pick:hover{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
+  .pick.alt{background:transparent;color:var(--aub);border-color:var(--line)}
+  .pick.alt:hover{background:transparent;border-color:var(--aub);color:var(--aub)}
+  .pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+  .pick:focus-within{outline:2px solid var(--aub);outline-offset:2px}
+  .uploader-info{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:20px}
+  .uploader-info small{color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .uploader-info small.ok{color:var(--ok)}
+  .dlg.cam-dlg{max-width:600px}
+  .cam-video{display:block;width:100%;max-height:62vh;background:#000;border-radius:var(--radius);margin-bottom:16px;object-fit:contain}
+  @media(max-width:520px){.uploader{flex-direction:column;align-items:stretch}.uploader .preview{width:100%;height:190px}.pick{flex:1 1 100%}}
 
   .progress{margin-top:22px;padding:16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--ivory)}
   .progress .bar{height:3px;background:var(--line);margin-bottom:14px;overflow:hidden}
@@ -121,7 +136,7 @@
   .progress li.active{color:var(--ink)}
   .progress li.active .dot{border-color:var(--gold);background:var(--gold);animation:pulse 1s ease infinite}
   .progress li.done{color:var(--ink)}
-  .progress li.done .dot{background:var(--ink);border-color:var(--ink)}
+  .progress li.done .dot{background:var(--aub);border-color:var(--aub)}
   .progress li.error{color:var(--danger)}
   .progress li.error .dot{background:var(--danger);border-color:var(--danger)}
   @keyframes pulse{50%{opacity:.35}}
@@ -152,9 +167,9 @@
   .switch input{position:absolute;opacity:0;width:1px;height:1px}
   .switch .track{width:40px;height:22px;border:1px solid var(--line);background:#fff;border-radius:999px;position:relative;transition:background .2s,border-color .2s;flex:none}
   .switch .track::after{content:"";position:absolute;top:2px;inset-inline-start:2px;width:16px;height:16px;border-radius:50%;background:var(--muted);transition:transform .2s,background .2s}
-  .switch input:checked + .track{background:var(--ink);border-color:var(--ink)}
+  .switch input:checked + .track{background:var(--aub);border-color:var(--aub)}
   .switch input:checked + .track::after{background:#fff;transform:translateX(-18px)}
-  .switch input:focus-visible + .track{outline:2px solid var(--gold);outline-offset:2px}
+  .switch input:focus-visible + .track{outline:2px solid var(--aub);outline-offset:2px}
 
   .state-box{padding:40px 20px;text-align:center;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:var(--radius)}
   .state-box .btn{margin-top:14px}
@@ -162,8 +177,9 @@
   /* ---------- Orders ---------- */
   .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
   .filter{padding:7px 16px;border:1px solid var(--line);background:#fff;border-radius:999px;cursor:pointer;font-size:13.5px;transition:border-color .2s,background .2s,color .2s}
-  .filter:hover{border-color:var(--ink)}
-  .filter[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .filter:hover{border-color:var(--aub)}
+  .filter[aria-pressed="true"]{background:var(--aub);color:#F8EFDE;border-color:var(--aub)}
+  .filter[aria-pressed="true"] .muted{color:rgba(248,239,222,.78)}
   .orders{display:flex;flex-direction:column;gap:16px}
   .order{background:#fff;border:1px solid var(--line);border-radius:var(--radius)}
   .order.pending{border-inline-start:3px solid var(--gold)}
@@ -172,7 +188,7 @@
   .order-no{font-weight:600;font-size:15.5px;display:block}
   .order-date{font-size:12.5px;color:var(--muted)}
   .status-badge{display:inline-block;padding:3px 12px;border-radius:999px;font-size:12.5px;font-weight:500;border:1px solid;white-space:nowrap}
-  .status-badge.pending{color:var(--gold-ink);border-color:var(--gold);background:#FBF6EA}
+  .status-badge.pending{color:#3C3F00;border-color:#B9BF0F;background:#F3F5B4}
   .status-badge.ready{color:var(--ok);border-color:#A9C7B3;background:#F1F7F3}
   .order-grid{display:grid;grid-template-columns:1fr;gap:14px 24px;margin:0;padding:16px 18px}
   @media(min-width:640px){.order-grid{grid-template-columns:repeat(2,1fr)}}
@@ -192,7 +208,7 @@
 
   /* ---------- Toasts & confirm dialog ---------- */
   #toasts{position:fixed;inset-inline:0;bottom:20px;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:200;pointer-events:none;padding:0 16px}
-  .toast{background:var(--ink);color:#fff;padding:12px 18px;border-radius:var(--radius);font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.18);animation:toastIn .25s ease;max-width:520px;border-bottom:2px solid var(--gold)}
+  .toast{background:var(--aub);color:#F8EFDE;padding:12px 18px;border-radius:var(--radius);font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.18);animation:toastIn .25s ease;max-width:520px;border-bottom:2px solid var(--gold)}
   .toast.error{background:var(--danger);border-bottom-color:#6e2323}
   @keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
   .dlg-backdrop{position:fixed;inset:0;background:rgba(24,24,27,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:150;animation:fade .15s ease}
@@ -280,14 +296,27 @@
 
           <div class="field">
             <span class="label">وێنەی نەخشی سنگ <span class="req">*</span></span>
-            <label class="uploader" for="file_chest">
-              <input type="file" id="file_chest" accept="image/*">
+            <div class="uploader" data-uploader="chest">
               <span class="preview" id="preview_chest"><span>وێنە نییە</span></span>
-              <span class="uploader-text">
-                <strong>هەڵبژاردنی وێنە</strong>
-                <small id="status_chest">لە مۆبایل یان کۆمپیوتەرەکەتەوە</small>
-              </span>
-            </label>
+              <div class="uploader-body">
+                <div class="uploader-actions">
+                  <label class="pick" for="cam_chest" data-camera>
+                    <input type="file" id="cam_chest" accept="image/*" capture="environment" aria-label="گرتنی وێنە بە کامێرا">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg>
+                    <span>گرتنی وێنە بە کامێرا</span>
+                  </label>
+                  <label class="pick alt" for="file_chest">
+                    <input type="file" id="file_chest" accept="image/*" aria-label="هەڵبژاردن لە گەلەری">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1.5"/><circle cx="9" cy="10" r="1.7"/><path d="M21 16l-5-5-8 9"/></svg>
+                    <span>هەڵبژاردن لە گەلەری</span>
+                  </label>
+                </div>
+                <div class="uploader-info">
+                  <small id="status_chest" aria-live="polite">وێنە بگرە یان لە گەلەری هەڵبژێرە</small>
+                  <button type="button" class="btn-link" data-clear="chest" hidden>لابردنی وێنە</button>
+                </div>
+              </div>
+            </div>
             <div class="field-error" data-error-for="chest" role="alert"></div>
           </div>
 
@@ -303,14 +332,27 @@
             <div class="reveal" id="sleeveFields">
               <div class="field">
                 <span class="label">وێنەی سەرقۆڵ</span>
-                <label class="uploader" for="file_sleeve">
-                  <input type="file" id="file_sleeve" accept="image/*">
+                <div class="uploader" data-uploader="sleeve">
                   <span class="preview" id="preview_sleeve"><span>وێنە نییە</span></span>
-                  <span class="uploader-text">
-                    <strong>هەڵبژاردنی وێنەی سەرقۆڵ</strong>
-                    <small id="status_sleeve">بۆ پیشاندانی بە کڕیار</small>
-                  </span>
-                </label>
+                  <div class="uploader-body">
+                    <div class="uploader-actions">
+                      <label class="pick" for="cam_sleeve" data-camera>
+                        <input type="file" id="cam_sleeve" accept="image/*" capture="environment" aria-label="گرتنی وێنە بە کامێرا">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg>
+                        <span>گرتنی وێنە بە کامێرا</span>
+                      </label>
+                      <label class="pick alt" for="file_sleeve">
+                        <input type="file" id="file_sleeve" accept="image/*" aria-label="هەڵبژاردن لە گەلەری">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1.5"/><circle cx="9" cy="10" r="1.7"/><path d="M21 16l-5-5-8 9"/></svg>
+                        <span>هەڵبژاردن لە گەلەری</span>
+                      </label>
+                    </div>
+                    <div class="uploader-info">
+                      <small id="status_sleeve" aria-live="polite">بۆ پیشاندانی بە کڕیار</small>
+                      <button type="button" class="btn-link" data-clear="sleeve" hidden>لابردنی وێنە</button>
+                    </div>
+                  </div>
+                </div>
                 <div class="field-error" data-error-for="sleeve" role="alert"></div>
               </div>
               <div class="field">
@@ -368,7 +410,7 @@
       <div class="filters" id="orderFilters" role="group" aria-label="فلتەری داواکاری">
         <button type="button" class="filter" data-filter="all" aria-pressed="true">هەموو <span class="muted" data-count="all"></span></button>
         <button type="button" class="filter" data-filter="pending" aria-pressed="false">لە چاوەڕوانیدایە <span class="muted" data-count="pending"></span></button>
-        <button type="button" class="filter" data-filter="ready" aria-pressed="false">ئامادەبوو <span class="muted" data-count="ready"></span></button>
+        <button type="button" class="filter" data-filter="ready" aria-pressed="false">تەواوبوو <span class="muted" data-count="ready"></span></button>
       </div>
       <div id="ordersList"></div>
     </section>
@@ -380,6 +422,38 @@
 <script>
 (function () {
   'use strict';
+
+  /* =====================================================================
+     Safe defaults: used only when supabase-config.js is missing or has not loaded,
+     so nothing here can throw "... is not defined". Values from the config file always win.
+     ===================================================================== */
+  const ACTIVE_SHOP_NAME         = typeof SHOP_NAME !== 'undefined' && SHOP_NAME ? String(SHOP_NAME) : 'نەخش و بەرگدرووی ئیرەم';
+  const ACTIVE_WHATSAPP_NUMBER   = (typeof SHOP_WHATSAPP_NUMBER !== 'undefined' && SHOP_WHATSAPP_NUMBER ? String(SHOP_WHATSAPP_NUMBER) : '9647511983857').replace(/\D/g, '');
+  const ACTIVE_COUNTRY_CODE      = typeof DEFAULT_COUNTRY_CODE !== 'undefined' && DEFAULT_COUNTRY_CODE ? String(DEFAULT_COUNTRY_CODE).replace(/\D/g, '') || '964' : '964';
+  const ACTIVE_SUPABASE_URL      = typeof SUPABASE_URL !== 'undefined' && SUPABASE_URL ? String(SUPABASE_URL) : 'https://pmkyldmgzdlfjkhadgww.supabase.co';
+  const ACTIVE_SUPABASE_ANON_KEY = typeof SUPABASE_ANON_KEY !== 'undefined' && SUPABASE_ANON_KEY ? String(SUPABASE_ANON_KEY) : 'sb_publishable_ICGfeTd9AbSmIHvLfJByWw_SrpKaxb1';
+  const ACTIVE_STORAGE_BUCKET    = typeof STORAGE_BUCKET !== 'undefined' && STORAGE_BUCKET ? String(STORAGE_BUCKET) : 'product-images';
+
+  // The client from supabase-config.js (it is null when the values there are still placeholders);
+  // if that file is missing altogether, build the same client from the defaults above.
+  function makeClient() {
+    if (typeof supabaseClient !== 'undefined') return supabaseClient;
+    try {
+      const ok = /^https:\/\/[a-z0-9]{20}\.supabase\.co\/?$/.test(ACTIVE_SUPABASE_URL) && ACTIVE_SUPABASE_ANON_KEY.length > 20;
+      if (ok && window.supabase && typeof window.supabase.createClient === 'function') {
+        return window.supabase.createClient(ACTIVE_SUPABASE_URL, ACTIVE_SUPABASE_ANON_KEY);
+      }
+    } catch (e) { console.warn('Supabase init: ' + errText(e)); }
+    return null;
+  }
+  // Error objects are printed as readable text, never as "[object Object]".
+  function errText(err) {
+    if (typeof err === 'string' && err) return err;
+    if (err && err.message) return String(err.message);
+    try { const j = JSON.stringify(err); if (j && j !== '{}' && j !== '[]' && j !== 'null') return j; } catch (_) {}
+    return 'Connection issue';
+  }
+  const sb = makeClient();
 
   /* =====================================================================
      Small helpers
@@ -495,7 +569,7 @@
   function bindLogin() {
     const form = $('#loginForm'), emailEl = $('#loginEmail'), passEl = $('#loginPassword');
     const errEl = $('#loginError'), btn = $('#loginBtn');
-    $('#loginShop').textContent = SHOP_NAME;
+    $('#loginShop').textContent = ACTIVE_SHOP_NAME;
 
     const setError = (m) => { errEl.textContent = m || ''; errEl.hidden = !m; };
     const setBusy = (b) => { btn.disabled = b; btn.textContent = b ? 'تکایە چاوەڕێ بکە…' : 'چوونەژوورەوە'; };
@@ -506,7 +580,7 @@
       if (!email || !password) { setError('تکایە ئیمەیڵ و وشەی نهێنی بنووسە.'); return; }
       setError(''); setBusy(true);
       try {
-        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
         if (error) throw error;
         passEl.value = '';
         handleAuth(data.session);
@@ -545,7 +619,7 @@
   }
 
   async function logout() {
-    try { await supabaseClient.auth.signOut(); } catch (e) { console.warn(e); }
+    try { await sb.auth.signOut(); } catch (e) { console.warn('Supabase: ' + errText(e)); }
     handleAuth(null);
   }
 
@@ -558,7 +632,7 @@
     views.dash.replaceChildren(frag);
     showView('dash');
 
-    $$('[data-shop-name]', views.dash).forEach((el) => { el.textContent = SHOP_NAME; });
+    $$('[data-shop-name]', views.dash).forEach((el) => { el.textContent = ACTIVE_SHOP_NAME; });
     $('#whoEmail', views.dash).textContent = user.email || '';
     $('#logoutBtn', views.dash).addEventListener('click', logout);
 
@@ -637,15 +711,15 @@
   async function uploadImage(file, folder) {
     const prepared = await prepareImage(file);
     const path = `${folder}/${Date.now()}-${randId()}.${prepared.ext}`;
-    const { error } = await supabaseClient.storage.from(STORAGE_BUCKET)
+    const { error } = await sb.storage.from(ACTIVE_STORAGE_BUCKET)
       .upload(path, prepared.blob, { contentType: prepared.contentType, cacheControl: '31536000', upsert: false });
     if (error) throw error;
-    const { data } = supabaseClient.storage.from(STORAGE_BUCKET).getPublicUrl(path);
+    const { data } = sb.storage.from(ACTIVE_STORAGE_BUCKET).getPublicUrl(path);
     return { path, url: data.publicUrl };
   }
 
   function pathFromPublicUrl(url) {
-    const marker = `/object/public/${STORAGE_BUCKET}/`;
+    const marker = `/object/public/${ACTIVE_STORAGE_BUCKET}/`;
     const s = String(url || '');
     const i = s.indexOf(marker);
     if (i < 0) return null;
@@ -679,20 +753,37 @@
     form.addEventListener('submit', onSaveDesign);
   }
 
+  const UPLOADER_DEFAULT = { chest: 'وێنە بگرە یان لە گەلەری هەڵبژێرە', sleeve: 'بۆ پیشاندانی بە کڕیار' };
+  const CAMERA_HINT = 'وێنەیەک وەرنەگیرا — لە گەلەری هەڵبژێرە یان دووبارە کامێرا بکەرەوە.';
+  const CAMERA_DENIED = 'کامێرا نەکرایەوە یان ڕێگەپێدان نەدرا — دەتوانیت لە گەلەری وێنە هەڵبژێریت.';
+  // Phones and tablets: the input with capture="environment" opens the rear camera by itself.
+  // Computers ignore "capture" (they only show a file dialog), so there the same button opens the webcam in a small window.
+  const IS_TOUCH = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || (navigator.maxTouchPoints || 0) > 0;
+  const NATIVE_CAPTURE = IS_TOUCH && 'capture' in document.createElement('input');
+  const CAN_WEBCAM = !NATIVE_CAPTURE && !!(navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function');
+  const camPending = { chest: false, sleeve: false };
+  let camWatching = false;
+
   function setUploaderStatus(key, text, ok = false) {
     const el = $(`#status_${key}`);
     el.textContent = text;
     el.classList.toggle('ok', ok);
   }
 
+  function toggleClearBtn(key) {
+    const b = $(`[data-clear="${key}"]`);
+    if (b) b.hidden = !state.files[key];
+  }
+
   function clearUploader(key) {
     if (state.previewUrls[key]) URL.revokeObjectURL(state.previewUrls[key]);
     state.previewUrls[key] = null;
     state.files[key] = null;
-    const input = $(`#file_${key}`);
-    if (input) input.value = '';
+    camPending[key] = false;
+    ['file', 'cam'].forEach((p) => { const input = $(`#${p}_${key}`); if (input) input.value = ''; });
     $(`#preview_${key}`).innerHTML = '<span>وێنە نییە</span>';
-    setUploaderStatus(key, key === 'chest' ? 'لە مۆبایل یان کۆمپیوتەرەکەتەوە' : 'بۆ پیشاندانی بە کڕیار');
+    setUploaderStatus(key, UPLOADER_DEFAULT[key]);
+    toggleClearBtn(key);
   }
 
   // Show the local (not yet saved) photo again, e.g. after a failed save
@@ -700,28 +791,107 @@
     const file = state.files[key], url = state.previewUrls[key];
     if (!file || !url) return;
     $(`#preview_${key}`).innerHTML = `<img alt="پێشبینینی وێنە" src="${url}">`;
-    setUploaderStatus(key, file.name);
+    setUploaderStatus(key, file.name, true);
+    toggleClearBtn(key);
+  }
+
+  // Both the camera input and the gallery input end up here, so a photo taken just now and a saved
+  // photo are previewed, validated, stored and uploaded in exactly the same way.
+  function acceptFile(key, file, source) {
+    setFieldError(key, '');
+    if (!file.type.startsWith('image/') && !/\.(jpe?g|png|webp|heic|heif)$/i.test(file.name)) {
+      clearUploader(key); setFieldError(key, 'تکایە تەنها فایلی وێنە هەڵبژێرە.'); return;
+    }
+    if (file.size > MAX_RAW_BYTES) {
+      clearUploader(key); setFieldError(key, 'قەبارەی وێنەکە زۆر گەورەیە (زیاتر لە ٣٠ مێگابایت).'); return;
+    }
+    if (state.previewUrls[key]) URL.revokeObjectURL(state.previewUrls[key]);
+    state.files[key] = file;
+    const url = URL.createObjectURL(file);
+    state.previewUrls[key] = url;
+    $(`#preview_${key}`).innerHTML = `<img alt="پێشبینینی وێنە" src="${url}">`;
+    setUploaderStatus(key, source === 'camera' ? 'وێنەکە بە کامێرا گیرا ✓' : file.name, true);
+    toggleClearBtn(key);
+  }
+
+  // Computer webcam: resolves { file } (null when closed without a photo) or { error } (denied / no camera / busy).
+  async function webcamShot() {
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1440 } }, audio: false });
+    } catch (err) { return { error: err }; }
+    return new Promise((resolve) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'dlg-backdrop';
+      wrap.innerHTML =
+        `<div class="dlg cam-dlg" role="dialog" aria-modal="true" aria-label="گرتنی وێنە بە کامێرا">
+           <video class="cam-video" autoplay playsinline muted></video>
+           <div class="dlg-actions">
+             <button type="button" class="btn" data-snap>گرتنی وێنە</button>
+             <button type="button" class="btn btn-ghost" data-cancel>داخستن</button>
+           </div>
+         </div>`;
+      const video = $('video', wrap);
+      const finish = (result) => {
+        document.removeEventListener('keydown', onKey);
+        stream.getTracks().forEach((t) => t.stop());
+        wrap.remove();
+        resolve(result);
+      };
+      const onKey = (e) => { if (e.key === 'Escape') finish({ file: null }); };
+      wrap.addEventListener('click', (e) => { if (e.target === wrap) finish({ file: null }); });
+      $('[data-cancel]', wrap).addEventListener('click', () => finish({ file: null }));
+      $('[data-snap]', wrap).addEventListener('click', () => {
+        if (!video.videoWidth) return;           // the picture is not ready yet
+        const canvas = document.createElement('canvas');
+        canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+        canvas.getContext('2d').drawImage(video, 0, 0);
+        canvas.toBlob((blob) => finish({ file: blob ? new File([blob], `camera-${Date.now()}.jpg`, { type: 'image/jpeg' }) : null }), 'image/jpeg', 0.92);
+      });
+      video.srcObject = stream;
+      document.addEventListener('keydown', onKey);
+      document.body.appendChild(wrap);
+      $('[data-snap]', wrap).focus();
+    });
   }
 
   function bindUploader(key) {
-    const input = $(`#file_${key}`);
-    input.addEventListener('change', () => {
+    const onPick = (input, source) => () => {
+      camPending[key] = false;
       const file = input.files && input.files[0];
-      if (!file) { clearUploader(key); return; }
-      setFieldError(key, '');
-      if (!file.type.startsWith('image/') && !/\.(jpe?g|png|webp|heic|heif)$/i.test(file.name)) {
-        clearUploader(key); setFieldError(key, 'تکایە تەنها فایلی وێنە هەڵبژێرە.'); return;
+      input.value = '';          // so the very same photo can be chosen again later
+      if (!file) return;         // cancelled / camera permission denied: keep whatever is already there
+      acceptFile(key, file, source);
+    };
+    const gallery = $(`#file_${key}`), camera = $(`#cam_${key}`);
+    gallery.addEventListener('change', onPick(gallery, 'gallery'));
+    camera.addEventListener('change', onPick(camera, 'camera'));
+    camera.addEventListener('click', async (e) => {
+      if (!CAN_WEBCAM) { camPending[key] = true; return; }   // phone/tablet: the native camera opens by itself
+      e.preventDefault();                                     // computer: no file dialog, show the webcam instead
+      const r = await webcamShot();
+      if (r.error) {
+        toast(CAMERA_DENIED, 'error', 6000);
+        if (!state.files[key]) setUploaderStatus(key, CAMERA_DENIED);
+        return;
       }
-      if (file.size > MAX_RAW_BYTES) {
-        clearUploader(key); setFieldError(key, 'قەبارەی وێنەکە زۆر گەورەیە (زیاتر لە ٣٠ مێگابایت).'); return;
-      }
-      if (state.previewUrls[key]) URL.revokeObjectURL(state.previewUrls[key]);
-      state.files[key] = file;
-      const url = URL.createObjectURL(file);
-      state.previewUrls[key] = url;
-      $(`#preview_${key}`).innerHTML = `<img alt="پێشبینینی وێنە" src="${url}">`;
-      setUploaderStatus(key, file.name);
+      if (r.file) acceptFile(key, r.file, 'camera');
     });
+    $(`[data-clear="${key}"]`).addEventListener('click', () => clearUploader(key));
+    toggleClearBtn(key);
+
+    // Coming back from the camera without a photo (permission denied, or the camera app was closed):
+    // say so kindly; the gallery button keeps working as usual.
+    if (!camWatching) {
+      camWatching = true;
+      window.addEventListener('focus', () => setTimeout(() => {
+        ['chest', 'sleeve'].forEach((k) => {
+          if (!camPending[k]) return;
+          camPending[k] = false;
+          if (!state.files[k]) setUploaderStatus(k, CAMERA_HINT);
+        });
+      }, 1500));
+    }
   }
 
   function setFieldError(name, msg) {
@@ -820,7 +990,7 @@
         thread_count: threadCount,
         is_active: true
       };
-      const { data, error } = await supabaseClient.from('products').insert(row).select().single();
+      const { data, error } = await sb.from('products').insert(row).select().single();
       if (error) throw error;
       setStep('save', 'done');
 
@@ -837,14 +1007,14 @@
         $('#saveProgress').hidden = true;
       }, 900);
     } catch (err) {
-      console.error(err);
+      console.warn('Supabase: ' + errText(err));
       setStep(currentStep, 'error');
       const tech = $('#progressTech');
       tech.textContent = (err && err.message) ? err.message : String(err);
       tech.hidden = false;
       toast('پاشەکەوتکردن سەرنەکەوت. وردەکارییەکە لە خوارەوەی فۆرمەکە دەبینیت.', 'error', 6000);
       if (uploadedPaths.length) {            // don't leave orphan images in Storage
-        supabaseClient.storage.from(STORAGE_BUCKET).remove(uploadedPaths).catch(() => {});
+        sb.storage.from(ACTIVE_STORAGE_BUCKET).remove(uploadedPaths).catch(() => {});
       }
       restorePreview('chest'); restorePreview('sleeve');
     } finally {
@@ -859,9 +1029,9 @@
   async function loadProducts() {
     const box = $('#productsList');
     box.innerHTML = '<div class="state-box"><div class="spinner" style="margin:0 auto"></div></div>';
-    const { data, error } = await supabaseClient.from('products').select('*').order('created_at', { ascending: false });
+    const { data, error } = await sb.from('products').select('*').order('created_at', { ascending: false });
     if (error) {
-      console.error(error);
+      console.warn('Supabase: ' + errText(error));
       box.innerHTML = `<div class="state-box">نەتوانرا نەخشەکان بار بکرێن.<br><button type="button" class="btn btn-ghost btn-sm" id="retryProducts">دووبارە هەوڵبدەرەوە</button></div>`;
       $('#retryProducts').addEventListener('click', loadProducts);
       return;
@@ -929,10 +1099,10 @@
 
   async function toggleActive(id, value, input) {
     input.disabled = true;
-    const { data, error } = await supabaseClient.from('products').update({ is_active: value }).eq('id', id).select('id,is_active');
+    const { data, error } = await sb.from('products').update({ is_active: value }).eq('id', id).select('id,is_active');
     input.disabled = false;
     if (error || !data || !data.length) {
-      console.error(error);
+      console.warn('Supabase: ' + errText(error));
       input.checked = !value;
       toast('نەتوانرا دۆخی نەخشەکە بگۆڕدرێت.', 'error');
       return;
@@ -953,15 +1123,15 @@
     });
     if (!ok) return;
     btn.disabled = true;
-    const { data, error } = await supabaseClient.from('products').delete().eq('id', id).select('id');
+    const { data, error } = await sb.from('products').delete().eq('id', id).select('id');
     if (error || !data || !data.length) {
-      console.error(error);
+      console.warn('Supabase: ' + errText(error));
       btn.disabled = false;
       toast('نەتوانرا نەخشەکە بسڕدرێتەوە.', 'error');
       return;
     }
     const paths = [pathFromPublicUrl(p.chest_image_url), pathFromPublicUrl(p.sleeve_image_url)].filter(Boolean);
-    if (paths.length) supabaseClient.storage.from(STORAGE_BUCKET).remove(paths).catch((e) => console.warn(e));
+    if (paths.length) sb.storage.from(ACTIVE_STORAGE_BUCKET).remove(paths).catch((e) => console.warn('Supabase: ' + errText(e)));
     state.products = state.products.filter((x) => x.id !== id);
     renderProducts();
     if (state.ordersLoaded) renderOrders();
@@ -996,11 +1166,11 @@
     if (!box) return;
     if (!silent || !state.ordersLoaded) box.innerHTML = '<div class="state-box"><div class="spinner" style="margin:0 auto"></div></div>';
     const [ordersRes, productsRes] = await Promise.all([
-      supabaseClient.from('orders').select('*').order('created_at', { ascending: false }).limit(500),
-      state.productsLoaded ? Promise.resolve(null) : supabaseClient.from('products').select('*')
+      sb.from('orders').select('*').order('created_at', { ascending: false }).limit(500),
+      state.productsLoaded ? Promise.resolve(null) : sb.from('products').select('*')
     ]);
     if (ordersRes.error) {
-      console.error(ordersRes.error);
+      console.warn('Supabase orders: ' + errText(ordersRes.error));
       box.innerHTML = `<div class="state-box">نەتوانرا داواکارییەکان بار بکرێن.<br><button type="button" class="btn btn-ghost btn-sm" id="retryOrders">دووبارە هەوڵبدەرەوە</button></div>`;
       $('#retryOrders').addEventListener('click', () => loadOrders());
       return;
@@ -1011,9 +1181,14 @@
     renderOrders();
   }
 
+  // The live database only accepts 'pending' and 'ready' (orders_status_check), so «تەواوبوو» is stored as 'ready'.
+  // A later 'completed' value is understood too, in case that rule is ever widened.
+  const DONE_STATUS = 'ready';
+  const isDone = (o) => o.status === 'ready' || o.status === 'completed';
+
   function updateOrderCounters() {
-    const pending = state.orders.filter((o) => o.status === 'pending').length;
-    const ready = state.orders.filter((o) => o.status === 'ready').length;
+    const pending = state.orders.filter((o) => !isDone(o)).length;
+    const ready = state.orders.filter(isDone).length;
     const badge = $('#pendingCount');
     badge.hidden = pending === 0;
     badge.textContent = toKu(pending);
@@ -1026,7 +1201,7 @@
     const box = $('#ordersList');
     if (!box) return;
     updateOrderCounters();
-    const list = state.orders.filter((o) => state.orderFilter === 'all' || o.status === state.orderFilter);
+    const list = state.orders.filter((o) => state.orderFilter === 'all' || (state.orderFilter === 'ready' ? isDone(o) : !isDone(o)));
     if (!list.length) {
       box.innerHTML = `<div class="state-box">${state.orders.length ? 'هیچ داواکارییەک لەم دۆخەدا نییە.' : 'هێشتا هیچ داواکارییەک نەهاتووە.'}</div>`;
       return;
@@ -1050,12 +1225,12 @@
       return `<span class="thread-chip">${dot}داوی ${toKu(i + 1)}: <bdi>${esc(c)}</bdi></span>`;
     }).join('') || '<span class="muted">—</span>';
     const phoneDigits = toLatin(o.customer_phone).replace(/[^\d+]/g, '');
-    const isReady = o.status === 'ready';
+    const isReady = isDone(o);
     const busy = state.busyOrders.has(o.id) ? 'disabled' : '';
     const actions = isReady
       ? `<button type="button" class="btn btn-ghost btn-sm" data-action="resend" ${busy}>دووبارە نامە بنێرە</button>
          <button type="button" class="btn-link" data-action="revert" ${busy}>گەڕاندنەوە بۆ چاوەڕوانی</button>`
-      : `<button type="button" class="btn" data-action="ready" ${busy}>ئامادەبوو — نامە بنێرە بۆ کڕیار</button>`;
+      : `<button type="button" class="btn btn-notify" data-action="ready" ${busy}>تەواو بوو — ناردنی نامە</button>`;
     return `
       <article class="order ${isReady ? 'ready' : 'pending'}" data-id="${esc(o.id)}">
         <header class="order-top">
@@ -1063,7 +1238,7 @@
             <span class="order-no">داواکاری #${toKu(o.order_number)}</span>
             <span class="order-date">${esc(fmtDate(o.created_at))}</span>
           </div>
-          <span class="status-badge ${isReady ? 'ready' : 'pending'}">${isReady ? 'ئامادەبوو' : 'لە چاوەڕوانیدایە'}</span>
+          <span class="status-badge ${isReady ? 'ready' : 'pending'}">${isReady ? 'تەواوبوو' : 'لە چاوەڕوانیدایە'}</span>
         </header>
         <dl class="order-grid">
           <div><dt>ناوی کڕیار</dt><dd><bdi>${esc(o.customer_name)}</bdi></dd></div>
@@ -1082,61 +1257,80 @@
   }
 
   /* ---- WhatsApp ---- */
+  // Any way a customer might type a phone number -> international digits for wa.me
+  // (0751… / 751… / +964751… / 00964751… / +964 0751… all become 964751…).
   function waPhone(raw) {
     let d = toLatin(raw).replace(/\D/g, '');
     if (!d) return '';
+    const cc = ACTIVE_COUNTRY_CODE;
     if (d.startsWith('00')) d = d.slice(2);
-    else if (d.startsWith('0')) d = DEFAULT_COUNTRY_CODE + d.slice(1);
-    else if (!d.startsWith(DEFAULT_COUNTRY_CODE) && d.length <= 10) d = DEFAULT_COUNTRY_CODE + d;
-    return d.length >= 8 ? d : '';
+    else if (d.startsWith(cc + '0')) d = cc + d.slice(cc.length + 1);
+    else if (d.startsWith('0')) d = cc + d.slice(1);
+    else if (!d.startsWith(cc) && d.length <= 10) d = cc + d;
+    return d.length >= 8 && d.length <= 15 ? d : '';
+  }
+
+  // The customer's number; if an order has no usable phone, the shop's own WhatsApp number is used instead.
+  function waTarget(o) {
+    const own = waPhone(o.customer_phone);
+    return own ? { phone: own, fallback: false } : { phone: ACTIVE_WHATSAPP_NUMBER, fallback: true };
   }
 
   function buildReadyMessage(o) {
-    return [
+    const yesNo = (v) => (v ? 'بەڵێ' : 'نەخێر');
+    const threads = threadsOf(o).map((c, i) => `داوی ${toKu(i + 1)}: ${c}`).filter((t) => t.trim());
+    const lines = [
       `سڵاو ${o.customer_name} ئازیز،`,
       '',
-      `بە خۆشحاڵییەوە ڕادەگەیەنین کە داواکاری نەخشی «${o.product_name}»ی ئێوە (ژمارە ${toKu(o.order_number)}) تەواو بووە و ئامادەیە بۆ وەرگرتن.`,
+      `بە خۆشحاڵییەوە ڕادەگەیەنین کە نەخشاندنی بەرگەکەتان لە «${ACTIVE_SHOP_NAME}» تەواو بووە و ئامادەیە بۆ وەرگرتن ✨`,
       '',
-      `کۆی گشتی: ${fmtIQD(o.total_price)}`,
+      'وردەکاری داواکاری:',
+      `• ژمارەی داواکاری: ${toKu(o.order_number)}`,
+      `• نەخش: «${o.product_name}»`,
+      `• سەرقۆڵ: ${yesNo(o.wants_sleeves)}`,
+      `• نقێم: ${yesNo(o.wants_gems)}`
+    ];
+    if (threads.length) lines.push(`• ڕەنگی داوەکان: ${threads.join('، ')}`);
+    lines.push(
+      `• کۆی گشتی: ${fmtIQD(o.total_price)}`,
       '',
       'بۆ هەماهەنگی وەرگرتن یان گەیاندن، تکایە لەم چاتەدا وەڵاممان بدەنەوە.',
       '',
       'سوپاس بۆ متمانەتان 🤍',
-      SHOP_NAME
-    ].join('\n');
+      ACTIVE_SHOP_NAME
+    );
+    return lines.join('\n');
   }
 
-  const waUrlFor = (o) => `https://wa.me/${waPhone(o.customer_phone)}?text=${encodeURIComponent(buildReadyMessage(o))}`;
+  const waUrlFor = (o) => `https://wa.me/${waTarget(o).phone}?text=${encodeURIComponent(buildReadyMessage(o))}`;
+  const FALLBACK_NOTE = 'ژمارەی مۆبایلی کڕیار دروست نییە، بۆیە نامەکە بۆ ژمارەی خودی دووکانەکە کرایەوە — لەوێوە بۆ کڕیار بینێرە.';
 
   async function setOrderStatus(id, status) {
-    const { data, error } = await supabaseClient.from('orders').update({ status }).eq('id', id).select('id,status');
+    const { data, error } = await sb.from('orders').update({ status }).eq('id', id).select('id,status');
     if (error) throw error;
     if (!data || !data.length) throw new Error('NO_ROWS_UPDATED');
   }
 
+  // «تەواو بوو — ناردنی نامە»: saves the order as done, then opens WhatsApp with the ready-message for THAT customer.
   async function markReady(id) {
     const o = state.orders.find((x) => x.id === id);
     if (!o || state.busyOrders.has(id)) return;
-    if (!waPhone(o.customer_phone)) {
-      toast('ژمارەی مۆبایلی ئەم کڕیارە دروست نییە، ناتوانرێت نامە بنێردرێت.', 'error', 6000);
-      return;
-    }
     state.busyOrders.add(id); renderOrders();
     // Open the tab right now (inside the click) so phone/browser popup-blockers allow it;
-    // we point it at WhatsApp as soon as the status is saved.
+    // it is pointed at WhatsApp as soon as the status has been saved (or has failed to save).
     const win = window.open('', '_blank');
+    let saved = true;
     try {
-      await setOrderStatus(id, 'ready');
+      await setOrderStatus(id, DONE_STATUS);
+      o.status = DONE_STATUS;
     } catch (err) {
-      console.error(err);
-      if (win) win.close();
-      state.busyOrders.delete(id); renderOrders();
-      toast('نەتوانرا دۆخی داواکارییەکە بگۆڕدرێت. تکایە دووبارە هەوڵ بدەرەوە.', 'error', 6000);
-      return;
+      saved = false;
+      console.warn('Supabase orders: ' + errText(err));
     }
-    o.status = 'ready';
     state.busyOrders.delete(id); renderOrders();
-    toast('داواکارییەکە وەک «ئامادەبوو» تۆمارکرا ✓');
+    if (saved) toast('داواکارییەکە وەک «تەواوبوو» تۆمارکرا ✓');
+    else toast('نامەکە کرایەوە، بەڵام نەتوانرا دۆخی داواکارییەکە تۆمار بکرێت. دووبارە هەوڵ بدەرەوە.', 'error', 7000);
+    if (waTarget(o).fallback) toast(FALLBACK_NOTE, 'error', 8000);
     const url = waUrlFor(o);
     if (win) { try { win.opener = null; } catch (_) {} win.location.href = url; }
     else { window.location.href = url; }
@@ -1145,7 +1339,7 @@
   function resendMessage(id) {
     const o = state.orders.find((x) => x.id === id);
     if (!o) return;
-    if (!waPhone(o.customer_phone)) { toast('ژمارەی مۆبایلی ئەم کڕیارە دروست نییە.', 'error'); return; }
+    if (waTarget(o).fallback) toast(FALLBACK_NOTE, 'error', 8000);
     window.open(waUrlFor(o), '_blank', 'noopener');
   }
 
@@ -1158,7 +1352,7 @@
       o.status = 'pending';
       toast('داواکارییەکە گەڕایەوە بۆ «لە چاوەڕوانیدایە».');
     } catch (err) {
-      console.error(err);
+      console.warn('Supabase orders: ' + errText(err));
       toast('نەتوانرا دۆخەکە بگۆڕدرێت.', 'error');
     }
     state.busyOrders.delete(id); renderOrders();
@@ -1168,18 +1362,18 @@
      BOOT
      ===================================================================== */
   async function init() {
-    if (typeof supabaseClient === 'undefined' || !supabaseClient) { showView('config'); return; }
+    if (!sb) { showView('config'); return; }
     bindLogin();
 
     let session = null;
     try {
-      const res = await supabaseClient.auth.getSession();
+      const res = await sb.auth.getSession();
       session = res && res.data ? res.data.session : null;
-    } catch (err) { console.warn(err); }
+    } catch (err) { console.warn('Supabase: ' + errText(err)); }
     handleAuth(session);
 
     // Keeps the screen in sync if the session ends (logout in another tab, expired refresh token…)
-    supabaseClient.auth.onAuthStateChange((_event, s) => setTimeout(() => handleAuth(s), 0));
+    sb.auth.onAuthStateChange((_event, s) => setTimeout(() => handleAuth(s), 0));
   }
 
   init();
