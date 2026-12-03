@@ -219,6 +219,14 @@
   .pill.price{background:var(--aub);color:var(--cream);outline:1px dashed rgba(219,225,23,.75);outline-offset:-3px}
   .pill.tcount{background:var(--sand-tag);color:var(--aub);outline:1px dashed rgba(82,29,54,.4);outline-offset:-3px}
   .tags{display:flex;flex-wrap:wrap;gap:6px}
+  /* design code label (کۆدی نەخش): sits next to the design title, a woven-label look with a yellow stitch edge */
+  .titlerow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+  .titlerow h3{min-width:0}
+  .dcode{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:0 10px;background:var(--ivory);color:var(--aub);border:1px solid rgba(82,29,54,.42);border-inline-start:3px solid var(--yellow);border-radius:2px;font-size:12px;font-weight:600;line-height:1.8}
+  .dcode small{flex:none;font-size:11px;font-weight:500;color:var(--muted)}
+  .dcode b{font-weight:700;letter-spacing:.02em;unicode-bidi:isolate;overflow-wrap:anywhere}
+  .p-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding-inline-end:44px}
+  .p-head .p-title{padding-inline-end:0}
   .tag{display:inline-flex;align-items:center;padding:1px 10px;border-radius:2px;font-size:12px;font-weight:600;line-height:1.8}
   .tag.sand{background:var(--sand-tag);color:var(--aub)}
   .tag.plum{background:var(--plum-tint);color:var(--plum-deep)}
@@ -585,8 +593,24 @@
   }
 
   // Photos are stored as full public URLs; if a bare storage path ever shows up, turn it into a public URL of the bucket.
+  // Design code (کۆدی نەخش): the "code" column when the table has one, otherwise the "#code=…" tail that the admin keeps
+  // on the photo link (also accepted inside description/notes). A design without a code simply has none.
+  const cleanCode = (v) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  function designCode(p) {
+    if (!p) return '';
+    const direct = cleanCode(p.code);
+    if (direct) return direct;
+    for (const k of ['chest_image_url', 'sleeve_image_url', 'description', 'notes']) {
+      const m = typeof p[k] === 'string' && p[k].match(/#code=([^\s#&]+)/);
+      if (m) { try { const c = cleanCode(decodeURIComponent(m[1])); if (c) return c; } catch (_) { /* bad escape: ignore */ } }
+    }
+    return '';
+  }
+  const codeBadge = (p) => { const c = designCode(p); return c ? `<span class="dcode"><small>کۆدی نەخش</small><b dir="auto">${esc(c)}</b></span>` : ''; };
+
   function imgUrl(u) {
-    const s = String(u || '');
+    let s = String(u || '');
+    if (!/^data:/i.test(s)) { const i = s.indexOf('#'); if (i >= 0) s = s.slice(0, i); }   // never use the "#code=…" tail as part of a picture address
     if (!s || /^(https?:)?\/\//i.test(s) || /^(data|blob):/i.test(s) || s.startsWith('/')) return s;
     try { return client.storage.from(ACTIVE_STORAGE_BUCKET).getPublicUrl(s).data.publicUrl || s; } catch (_) { return s; }
   }
@@ -719,10 +743,10 @@
 
   function cardHTML(p) {
     return `
-      <button type="button" class="card" data-id="${esc(p.id)}" aria-label="${esc(p.name)}">
+      <button type="button" class="card" data-id="${esc(p.id)}" aria-label="${esc(p.name)}${designCode(p) ? ' — کۆدی نەخش ' + esc(designCode(p)) : ''}">
         <span class="frame"><span class="img"><img src="${esc(imgUrl(p.chest_image_url))}" alt="${esc(p.name)}" loading="lazy" decoding="async"></span></span>
         <span class="body">
-          <h3>${esc(p.name)}</h3>
+          <span class="titlerow"><h3>${esc(p.name)}</h3>${codeBadge(p)}</span>
           <span class="pillrow">
             <span class="pill price">${fmtIQD(p.base_price)}</span>
             <span class="pill tcount">${toKu(p.thread_count)} داو</span>
@@ -824,7 +848,7 @@
         <div class="panel">
           <form id="orderForm" novalidate>
             <div class="panel-content">
-              <h2 class="p-title">${esc(p.name)}</h2>
+              <div class="p-head"><h2 class="p-title">${esc(p.name)}</h2>${codeBadge(p)}</div>
               <div class="p-meta">
                 <span class="pill price">${fmtIQD(p.base_price)}</span>
                 <span class="pill tcount">${toKu(n)} داو</span>
@@ -1025,6 +1049,7 @@
     L.push(`ناو: ${d.name}`);
     L.push(`ژمارەی مۆبایل: ${d.phone}`, '');
     L.push(`نەخش: ${p.name}`);
+    if (designCode(p)) L.push(`کۆدی نەخش: ${designCode(p)}`);
     L.push(`وێنەی نەخش: ${imgUrl(p.chest_image_url)}`);
     if (p.has_sleeves) {
       L.push(`سەرقۆڵ: ${sel.sleeves ? (Number(p.sleeve_price) > 0 ? `بەڵێ (+${fmtIQD(p.sleeve_price)})` : 'بەڵێ') : 'نەخێر'}`);
