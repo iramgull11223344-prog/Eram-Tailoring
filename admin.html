@@ -169,6 +169,13 @@
   #f_code::placeholder{font-size:13px}
   #f_code:placeholder-shown{direction:rtl;text-align:right}   /* empty: Kurdish hint reads right-to-left; typed codes like ER-104 follow dir="auto" */
   @media(max-width:520px){#f_code::placeholder{font-size:11.5px}.search-box{flex:1 1 100%;max-width:none}}
+  /* threads (داوەکان) */
+  .p-thumb.sq{height:84px}
+  #t_code::placeholder{font-size:13px}
+  #t_code:placeholder-shown{direction:rtl;text-align:right}
+  .thread-chip small{font-size:11.5px;color:var(--muted);direction:ltr;unicode-bidi:isolate;padding-inline-start:2px}
+  .t-short{display:none}
+  @media(max-width:520px){#t_code::placeholder{font-size:11.5px}.tab{font-size:13.5px;padding:12px 4px}.t-full{display:none}.t-short{display:inline}}
   .p-actions{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:12px;border-top:1px dashed var(--line)}
   @media(min-width:760px){
     .p-row{grid-template-columns:auto 1fr auto;align-items:center}
@@ -286,9 +293,10 @@
 
   <main class="container">
     <div class="tabs" role="tablist" aria-label="بەشەکان">
-      <button type="button" class="tab" role="tab" id="tab-designs" data-tab="designs" aria-selected="true" aria-controls="panel-designs">زیادکردن و بەڕێوەبردنی نەخشەکان</button>
+      <button type="button" class="tab" role="tab" id="tab-designs" data-tab="designs" aria-selected="true" aria-controls="panel-designs"><span class="t-full">زیادکردن و بەڕێوەبردنی نەخشەکان</span><span class="t-short">نەخشەکان</span></button>
+      <button type="button" class="tab" role="tab" id="tab-threads" data-tab="threads" aria-selected="false" aria-controls="panel-threads">داوەکان</button>
       <button type="button" class="tab" role="tab" id="tab-orders" data-tab="orders" aria-selected="false" aria-controls="panel-orders">
-        <span>داواکارییەکانی کڕیاران</span>
+        <span class="t-full">داواکارییەکانی کڕیاران</span><span class="t-short">داواکاری</span>
         <span class="count" id="pendingCount" hidden></span>
       </button>
     </div>
@@ -421,6 +429,69 @@
         </div>
       </div>
       <div id="productsList"></div>
+    </section>
+
+    <!-- ===================== TAB: THREADS (داوەکان) ===================== -->
+    <section id="panel-threads" role="tabpanel" aria-labelledby="tab-threads" hidden>
+      <form id="threadForm" class="card" novalidate>
+        <h2 class="card-title">داوی نوێ زیاد بکە</h2>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="t_name">ناوی داو <span class="req">*</span></label>
+            <input class="input" id="t_name" type="text" maxlength="80" autocomplete="off" placeholder="بۆ نموونە: داوی زەرد">
+            <div class="field-error" data-error-for="tname" role="alert"></div>
+          </div>
+
+          <div class="field">
+            <label for="t_code">کۆدی داو <span class="req">*</span></label>
+            <input class="input" id="t_code" type="text" maxlength="60" dir="auto" autocomplete="off" spellcheck="false" placeholder="بۆ نموونە: TH-Y01">
+            <div class="hint">ئەم کۆدە بۆ تۆیە: بۆ کڕیار نابینرێت و تەنها لە نامەی واتساپی داواکاری دێت.</div>
+            <div class="field-error" data-error-for="tcode" role="alert"></div>
+          </div>
+
+          <div class="field span-2">
+            <span class="label">وێنەی داو <span class="req">*</span></span>
+            <div class="uploader" data-uploader="thread">
+              <span class="preview" id="preview_thread"><span>وێنە نییە</span></span>
+              <div class="uploader-body">
+                <div class="uploader-actions">
+                  <label class="pick" for="cam_thread" data-camera>
+                    <input type="file" id="cam_thread" accept="image/*" capture="environment" aria-label="گرتنی وێنە بە کامێرا">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg>
+                    <span>گرتنی وێنە بە کامێرا</span>
+                  </label>
+                  <label class="pick alt" for="file_thread">
+                    <input type="file" id="file_thread" accept="image/*" aria-label="هەڵبژاردن لە گەلەری">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1.5"/><circle cx="9" cy="10" r="1.7"/><path d="M21 16l-5-5-8 9"/></svg>
+                    <span>هەڵبژاردن لە گەلەری</span>
+                  </label>
+                </div>
+                <div class="uploader-info">
+                  <small id="status_thread" aria-live="polite">وێنەی داوەکە بگرە یان لە گەلەری هەڵبژێرە</small>
+                  <button type="button" class="btn-link" data-clear="thread" hidden>لابردنی وێنە</button>
+                </div>
+              </div>
+            </div>
+            <div class="field-error" data-error-for="thread" role="alert"></div>
+          </div>
+        </div>
+
+        <div class="alert" id="threadError" role="alert" hidden style="margin-top:16px"></div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn" id="threadSaveBtn">پاشەکەوتکردنی داو</button>
+        </div>
+      </form>
+
+      <div class="section-head">
+        <h2>داوە پاشەکەوتکراوەکان <span class="muted" id="threadsCount"></span></h2>
+        <div class="search-box" id="threadSearchBox" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+          <input class="input" id="threadSearch" type="search" placeholder="گەڕان بە ناو یان کۆدی داو…" aria-label="گەڕان بە ناو یان کۆدی داو" autocomplete="off" spellcheck="false" enterkeyhint="search">
+        </div>
+      </div>
+      <div id="threadsList"><div class="state-box"><div class="spinner" style="margin:0 auto"></div></div></div>
     </section>
 
     <!-- ===================== TAB 2: ORDERS ===================== -->
@@ -561,12 +632,13 @@
      ===================================================================== */
   const state = {
     userId: null, rendered: false,
-    products: [], orders: [],
+    products: [], threads: [], orders: [],
     productsLoaded: false, ordersLoaded: false,
     orderFilter: 'all', saving: false,
     query: '', hasCodeCol: false,   // hasCodeCol: does the live products table have a "code" column?
-    files: { chest: null, sleeve: null },
-    previewUrls: { chest: null, sleeve: null },
+    tquery: '', savingThread: false,
+    files: { chest: null, sleeve: null, thread: null },
+    previewUrls: { chest: null, sleeve: null, thread: null },
     busyOrders: new Set()
   };
 
@@ -624,13 +696,13 @@
   }
 
   function resetState() {
-    ['chest', 'sleeve'].forEach((k) => { if (state.previewUrls[k]) URL.revokeObjectURL(state.previewUrls[k]); });
-    state.products = []; state.orders = [];
+    ['chest', 'sleeve', 'thread'].forEach((k) => { if (state.previewUrls[k]) URL.revokeObjectURL(state.previewUrls[k]); });
+    state.products = []; state.threads = []; state.orders = [];
     state.productsLoaded = false; state.ordersLoaded = false;
-    state.files = { chest: null, sleeve: null };
-    state.previewUrls = { chest: null, sleeve: null };
+    state.files = { chest: null, sleeve: null, thread: null };
+    state.previewUrls = { chest: null, sleeve: null, thread: null };
     state.orderFilter = 'all'; state.saving = false;
-    state.query = ''; state.hasCodeCol = false;
+    state.query = ''; state.tquery = ''; state.savingThread = false; state.hasCodeCol = false;
     state.busyOrders.clear();
   }
 
@@ -663,6 +735,7 @@
     bindTabs();
     bindDesignForm();
     bindProductList();
+    bindThreadForm();
     bindOrders();
 
     loadProducts();
@@ -675,6 +748,7 @@
       const name = tab.dataset.tab;
       tabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
       $('#panel-designs').hidden = name !== 'designs';
+      $('#panel-threads').hidden = name !== 'threads';
       $('#panel-orders').hidden = name !== 'orders';
       if (name === 'orders') loadOrders();
     }));
@@ -732,8 +806,8 @@
     }
   }
 
-  async function uploadImage(file, folder) {
-    const prepared = await prepareImage(file);
+  async function uploadImage(file, folder, maxSide) {
+    const prepared = await prepareImage(file, maxSide);
     const path = `${folder}/${Date.now()}-${randId()}.${prepared.ext}`;
     const { error } = await sb.storage.from(ACTIVE_STORAGE_BUCKET)
       .upload(path, prepared.blob, { contentType: prepared.contentType, cacheControl: '31536000', upsert: false });
@@ -766,6 +840,14 @@
     try { return cleanCode(decodeURIComponent(t.slice(i + CODE_TAG.length))); } catch (_) { return ''; }
   }
   const designCode = (p) => cleanCode(p && p.code) || codeFromUrl(p && p.chest_image_url);
+  // Threads (داوەکان) are rows of public.products whose photo link ends in "#thread=<code>" (see the THREADS section).
+  const THREAD_TAG = '#thread=';
+  const isThreadRow = (p) => !!p && typeof p.chest_image_url === 'string' && p.chest_image_url.indexOf(THREAD_TAG) >= 0;
+  function threadCode(p) {
+    const t = String((p && p.chest_image_url) || ''); const i = t.indexOf(THREAD_TAG);
+    if (i < 0) return '';
+    try { return cleanCode(decodeURIComponent(t.slice(i + THREAD_TAG.length))); } catch (_) { return ''; }
+  }
   // The table has a code column when the rows we read back carry a "code" key.
   function noteProducts(rows) {
     if (Array.isArray(rows) && rows.length) state.hasCodeCol = rows.some((r) => r && Object.prototype.hasOwnProperty.call(r, 'code'));
@@ -777,10 +859,10 @@
   const fold = (t) => toLatin(String(t ?? '')).toLowerCase().replace(/[يى]/g, 'ی').replace(/ك/g, 'ک');
   const tidy = (t) => fold(t).replace(/\s+/g, ' ').trim();
   const loose = (t) => fold(t).replace(/[\s\-_.\/\\]+/g, '');
-  function matchesQuery(p, q) {
+  function matchesQuery(p, q, codeOf = designCode) {
     const tokens = tidy(q).split(' ').filter(Boolean);
     if (!tokens.length) return true;
-    const fields = [p.name, designCode(p)];
+    const fields = [p.name, codeOf(p)];
     const norm = fields.map(tidy), lo = fields.map(loose);
     const whole = loose(q);
     return tokens.every((tk) => norm.some((f) => f.includes(tk)) || lo.some((f) => f.includes(loose(tk)) && loose(tk)))
@@ -815,7 +897,7 @@
     form.addEventListener('submit', onSaveDesign);
   }
 
-  const UPLOADER_DEFAULT = { chest: 'وێنە بگرە یان لە گەلەری هەڵبژێرە', sleeve: 'بۆ پیشاندانی بە کڕیار' };
+  const UPLOADER_DEFAULT = { chest: 'وێنە بگرە یان لە گەلەری هەڵبژێرە', sleeve: 'بۆ پیشاندانی بە کڕیار', thread: 'وێنەی داوەکە بگرە یان لە گەلەری هەڵبژێرە' };
   const CAMERA_HINT = 'وێنەیەک وەرنەگیرا — لە گەلەری هەڵبژێرە یان دووبارە کامێرا بکەرەوە.';
   const CAMERA_DENIED = 'کامێرا نەکرایەوە یان ڕێگەپێدان نەدرا — دەتوانیت لە گەلەری وێنە هەڵبژێریت.';
   // Phones and tablets: the input with capture="environment" opens the rear camera by itself.
@@ -823,7 +905,7 @@
   const IS_TOUCH = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || (navigator.maxTouchPoints || 0) > 0;
   const NATIVE_CAPTURE = IS_TOUCH && 'capture' in document.createElement('input');
   const CAN_WEBCAM = !NATIVE_CAPTURE && !!(navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function');
-  const camPending = { chest: false, sleeve: false };
+  const camPending = { chest: false, sleeve: false, thread: false };
   let camWatching = false;
 
   function setUploaderStatus(key, text, ok = false) {
@@ -947,7 +1029,7 @@
     if (!camWatching) {
       camWatching = true;
       window.addEventListener('focus', () => setTimeout(() => {
-        ['chest', 'sleeve'].forEach((k) => {
+        ['chest', 'sleeve', 'thread'].forEach((k) => {
           if (!camPending[k]) return;
           camPending[k] = false;
           if (!state.files[k]) setUploaderStatus(k, CAMERA_HINT);
@@ -959,7 +1041,7 @@
   function setFieldError(name, msg) {
     const el = $(`[data-error-for="${name}"]`);
     if (el) el.textContent = msg || '';
-    const map = { name: '#f_name', code: '#f_code', base_price: '#f_base_price', sleeve_price: '#f_sleeve_price', gems_price: '#f_gems_price', thread_count: '#f_thread_count' };
+    const map = { tname: '#t_name', tcode: '#t_code', name: '#f_name', code: '#f_code', base_price: '#f_base_price', sleeve_price: '#f_sleeve_price', gems_price: '#f_gems_price', thread_count: '#f_thread_count' };
     if (map[name]) $(map[name]).classList.toggle('invalid', !!msg);
   }
 
@@ -1114,12 +1196,20 @@
       console.warn('Supabase: ' + errText(error));
       box.innerHTML = `<div class="state-box">نەتوانرا نەخشەکان بار بکرێن.<br><button type="button" class="btn btn-ghost btn-sm" id="retryProducts">دووبارە هەوڵبدەرەوە</button></div>`;
       $('#retryProducts').addEventListener('click', loadProducts);
+      const tbox = $('#threadsList');
+      if (tbox) {
+        tbox.innerHTML = `<div class="state-box">نەتوانرا داوەکان بار بکرێن.<br><button type="button" class="btn btn-ghost btn-sm" id="retryThreads">دووبارە هەوڵبدەرەوە</button></div>`;
+        $('#retryThreads').addEventListener('click', loadProducts);
+      }
       return;
     }
-    state.products = data || [];
+    const rows = data || [];
+    state.products = rows.filter((r) => !isThreadRow(r));      // designs
+    state.threads = rows.filter(isThreadRow);                  // threads (داوەکان)
     state.productsLoaded = true;
-    noteProducts(state.products);
+    noteProducts(rows);
     renderProducts();
+    renderThreads();
     if (state.ordersLoaded) renderOrders();   // order cards use product prices
   }
 
@@ -1235,6 +1325,172 @@
   }
 
   /* =====================================================================
+     THREADS (داوەکان): name + own code (کۆدی داو) + photo. The shop shows them to customers as photo swatches and the
+     code goes only into the WhatsApp order message. They are kept as rows of public.products whose photo link ends in
+     "#thread=<code>" — the same harmless link-tail trick as the design code — so no new table or column is needed
+     and nothing can fail on a missing table. The storefront tells them apart from designs by that tail.
+     ===================================================================== */
+  function bindThreadForm() {
+    bindUploader('thread');
+    $('#threadForm').addEventListener('submit', onSaveThread);
+    [['#t_name', 'tname'], ['#t_code', 'tcode']].forEach(([sel, key]) => $(sel).addEventListener('input', () => setFieldError(key, '')));
+
+    const box = $('#threadsList');
+    box.addEventListener('change', (e) => {
+      const input = e.target.closest('[data-action="toggle"]');
+      if (input) toggleThread(input.closest('.p-row').dataset.id, input.checked, input);
+    });
+    box.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action="delete"]');
+      if (btn) { deleteThread(btn.closest('.p-row').dataset.id, btn); return; }
+      if (e.target.closest('[data-action="clear-search"]')) setTQuery('', true);
+    });
+    const search = $('#threadSearch');
+    function setTQuery(v, focus) { state.tquery = v; search.value = v; renderThreads(); if (focus) search.focus(); }
+    search.addEventListener('input', () => { state.tquery = search.value; renderThreads(); });
+    search.addEventListener('keydown', (e) => { if (e.key === 'Escape' && search.value) { e.preventDefault(); setTQuery('', false); } });
+  }
+
+  async function onSaveThread(e) {
+    e.preventDefault();
+    if (state.savingThread) return;
+    ['tname', 'tcode', 'thread'].forEach((n) => setFieldError(n, ''));
+    const errBox = $('#threadError'); errBox.hidden = true; errBox.textContent = '';
+
+    const name = String($('#t_name').value).replace(/\s+/g, ' ').trim().slice(0, 80);
+    const code = cleanCode($('#t_code').value);
+    let firstBad = null;
+    const bad = (field, msg, focusSel) => { setFieldError(field, msg); if (!firstBad) firstBad = focusSel; };
+    if (!name) bad('tname', 'تکایە ناوی داو بنووسە.', '#t_name');
+    if (!code) bad('tcode', 'تکایە کۆدی داو بنووسە (بۆ نموونە TH-Y01).', '#t_code');
+    if (!state.files.thread) bad('thread', 'تکایە وێنەی داو هەڵبژێرە.', '#file_thread');
+    if (firstBad) { const el = $(firstBad); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus({ preventScroll: true }); return; }
+
+    state.savingThread = true;
+    const dup = state.threads.find((x) => sameCode(threadCode(x), code));
+    if (dup) {   // the same code twice would make an order message ambiguous: ask once
+      const ok = await confirmDialog({
+        title: 'کۆدی دووبارە',
+        message: `کۆدی «${code}» پێشتر بۆ داوی «${dup.name}» بەکارهاتووە. دەتەوێت هەر بەردەوام بیت؟`,
+        confirmText: 'بەڵێ، بەردەوام بە'
+      });
+      if (!ok) { state.savingThread = false; $('#t_code').focus(); return; }
+    }
+    const btn = $('#threadSaveBtn');
+    btn.disabled = true; btn.textContent = 'تکایە چاوەڕێ بکە…';
+    let uploaded = null;
+    try {
+      uploaded = await uploadImage(state.files.thread, 'threads', 900);
+      const row = {
+        name,
+        chest_image_url: uploaded.url + THREAD_TAG + encodeURIComponent(code),
+        base_price: 0,
+        has_sleeves: false, sleeve_image_url: null, sleeve_price: 0,
+        has_gems_option: false, gems_price: 0,
+        thread_count: 1,
+        is_active: true
+      };
+      const { data, error } = await sb.from('products').insert(row).select().single();
+      if (error) throw error;
+      noteProducts([data]);
+      state.threads.unshift(data);
+      renderThreads();
+      toast('داوەکە بە سەرکەوتوویی زیاد کرا ✓');
+      $('#threadForm').reset();
+      clearUploader('thread');
+    } catch (err) {
+      console.warn('Supabase: ' + errText(err));
+      errBox.textContent = 'پاشەکەوتکردنی داو سەرنەکەوت: ' + ((err && err.message) ? err.message : String(err));
+      errBox.hidden = false;
+      toast('پاشەکەوتکردن سەرنەکەوت. وردەکارییەکە لە خوارەوەی فۆرمەکە دەبینیت.', 'error', 6000);
+      if (uploaded) sb.storage.from(ACTIVE_STORAGE_BUCKET).remove([uploaded.path]).catch(() => {});   // no orphan photo
+      restorePreview('thread');
+    } finally {
+      state.savingThread = false;
+      btn.disabled = false; btn.textContent = 'پاشەکەوتکردنی داو';
+    }
+  }
+
+  function renderThreads() {
+    const box = $('#threadsList');
+    if (!box) return;
+    const all = state.threads, q = state.tquery.trim();
+    const shown = q ? all.filter((p) => matchesQuery(p, q, threadCode)) : all;
+    const sbx = $('#threadSearchBox'); if (sbx) sbx.hidden = !all.length;
+    $('#threadsCount').textContent = all.length ? (q ? `(${toKu(shown.length)} لە ${toKu(all.length)})` : `(${toKu(all.length)})`) : '';
+    if (!all.length) {
+      box.innerHTML = '<div class="state-box">هێشتا هیچ داوێکت زیاد نەکردووە. لە فۆرمی سەرەوە یەکەم داو زیاد بکە.</div>';
+      return;
+    }
+    if (!shown.length) {
+      box.innerHTML = `<div class="state-box">هیچ داوێک بۆ «<bdi>${esc(q)}</bdi>» نەدۆزرایەوە.<br><button type="button" class="btn btn-ghost btn-sm" data-action="clear-search">پاککردنەوەی گەڕان</button></div>`;
+      return;
+    }
+    box.innerHTML = '<div class="list">' + shown.map(threadRowHTML).join('') + '</div>';
+  }
+
+  function threadRowHTML(p) {
+    const code = threadCode(p);
+    const codeChip = code ? `<div class="code-chip"><span>کۆدی داو:</span><b dir="auto">${esc(code)}</b></div>` : '';
+    return `
+      <article class="p-row ${p.is_active ? '' : 'is-hidden'}" data-id="${esc(p.id)}">
+        <div class="p-thumbs"><div class="p-thumb sq"><img src="${esc(stripFragment(p.chest_image_url))}" alt="${esc(p.name)}" loading="lazy"></div></div>
+        <div class="p-info">
+          <h3>${esc(p.name)}</h3>
+          ${codeChip}
+        </div>
+        <div class="p-actions">
+          <label class="switch">
+            <input type="checkbox" data-action="toggle" ${p.is_active ? 'checked' : ''}>
+            <span class="track"></span>
+            <span class="switch-text">${p.is_active ? 'پیشاندراوە لە فرۆشگا' : 'شاراوەیە'}</span>
+          </label>
+          <button type="button" class="btn btn-danger-ghost btn-sm" data-action="delete">پاککردنەوە</button>
+        </div>
+      </article>`;
+  }
+
+  async function toggleThread(id, value, input) {
+    input.disabled = true;
+    const { data, error } = await sb.from('products').update({ is_active: value }).eq('id', id).select('id,is_active');
+    input.disabled = false;
+    if (error || !data || !data.length) {
+      console.warn('Supabase: ' + errText(error));
+      input.checked = !value;
+      toast('نەتوانرا دۆخی داوەکە بگۆڕدرێت.', 'error');
+      return;
+    }
+    const p = state.threads.find((x) => x.id === id);
+    if (p) p.is_active = value;
+    renderThreads();
+    toast(value ? 'داوەکە ئێستا لە فرۆشگا دەردەکەوێت.' : 'داوەکە شاردرایەوە.');
+  }
+
+  async function deleteThread(id, btn) {
+    const p = state.threads.find((x) => x.id === id);
+    if (!p) return;
+    const ok = await confirmDialog({
+      title: 'پاککردنەوەی داو',
+      message: `دڵنیایت لە پاککردنەوەی «${p.name}»؟ وێنەکەشی دەسڕدرێتەوە و ئەم کارە ناگەڕێتەوە. داواکارییە کۆنەکان دەمێنن.`,
+      confirmText: 'بەڵێ، بیسڕەوە', danger: true
+    });
+    if (!ok) return;
+    btn.disabled = true;
+    const { data, error } = await sb.from('products').delete().eq('id', id).select('id');
+    if (error || !data || !data.length) {
+      console.warn('Supabase: ' + errText(error));
+      btn.disabled = false;
+      toast('نەتوانرا داوەکە بسڕدرێتەوە.', 'error');
+      return;
+    }
+    const path = pathFromPublicUrl(p.chest_image_url);
+    if (path) sb.storage.from(ACTIVE_STORAGE_BUCKET).remove([path]).catch((e) => console.warn('Supabase: ' + errText(e)));
+    state.threads = state.threads.filter((x) => x.id !== id);
+    renderThreads();
+    toast('داوەکە سڕایەوە.');
+  }
+
+  /* =====================================================================
      ORDERS
      ===================================================================== */
   function bindOrders() {
@@ -1305,9 +1561,12 @@
     box.innerHTML = '<div class="orders">' + list.map(orderCardHTML).join('') + '</div>';
   }
 
+  // An order keeps each picked thread as plain text (a typed colour) or as { color, code } (a shop thread with its code).
   function threadsOf(o) {
     const raw = Array.isArray(o.thread_colors) ? o.thread_colors : [];
-    return raw.map((t) => (t && typeof t === 'object') ? String(t.color ?? t.name ?? '') : String(t ?? ''));
+    return raw.map((t) => (t && typeof t === 'object')
+      ? { name: String(t.color ?? t.name ?? ''), code: cleanCode(t.code) }
+      : { name: String(t ?? ''), code: '' });
   }
 
   function orderCardHTML(o) {
@@ -1316,9 +1575,11 @@
       ? `بەڵێ${p && Number(p.sleeve_price) > 0 ? ` (+${fmtIQD(p.sleeve_price)})` : ''}` : 'نەخێر';
     const gems = o.wants_gems
       ? `بەڵێ${p ? (Number(p.gems_price) > 0 ? ` (+${fmtIQD(p.gems_price)})` : ' (نرخی جیاواز)') : ''}` : 'نەخێر';
-    const chips = threadsOf(o).map((c, i) => {
+    const chips = threadsOf(o).map((t, i) => {
+      const c = t.name;
       const dot = COLOR_DOTS[c.trim()] ? `<i style="background:${COLOR_DOTS[c.trim()]}"></i>` : '';
-      return `<span class="thread-chip">${dot}داوی ${toKu(i + 1)}: <bdi>${esc(c)}</bdi></span>`;
+      const code = t.code ? ` <small dir="ltr">${esc(t.code)}</small>` : '';
+      return `<span class="thread-chip">${dot}داوی ${toKu(i + 1)}: <bdi>${esc(c)}</bdi>${code}</span>`;
     }).join('') || '<span class="muted">—</span>';
     const phoneDigits = toLatin(o.customer_phone).replace(/[^\d+]/g, '');
     const isReady = isDone(o);
@@ -1375,7 +1636,8 @@
 
   function buildReadyMessage(o) {
     const yesNo = (v) => (v ? 'بەڵێ' : 'نەخێر');
-    const threads = threadsOf(o).map((c, i) => `داوی ${toKu(i + 1)}: ${c}`).filter((t) => t.trim());
+    // the customer's message names the threads only: shop codes stay internal
+    const threads = threadsOf(o).map((t, i) => (t.name.trim() ? `داوی ${toKu(i + 1)}: ${t.name}` : '')).filter(Boolean);
     const lines = [
       `سڵاو ${o.customer_name} ئازیز،`,
       '',

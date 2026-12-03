@@ -363,6 +363,16 @@
   .chip[aria-pressed="true"]{border-color:var(--aub);background:var(--yellow-tint);box-shadow:0 0 0 1px var(--aub),0 0 0 3px rgba(219,225,23,.7);font-weight:600}
   .thread .input{min-height:42px;font-size:14px}
   .thread .field-error{margin-top:6px}
+  .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px;margin-bottom:12px}
+  .tsw{position:relative;display:flex;flex-direction:column;padding:0;border:1px solid var(--line);background:var(--card);border-radius:12px;cursor:pointer;overflow:hidden;text-align:center;transition:border-color .2s,box-shadow .2s}
+  .tsw .ph{display:block;aspect-ratio:1/1;background:var(--sand);overflow:hidden}
+  .tsw .ph img{width:100%;height:100%;object-fit:cover;display:block}
+  .tsw .nm{display:block;padding:7px 6px 9px;font-size:12.5px;line-height:1.45;font-weight:500;color:var(--ink);overflow-wrap:anywhere;transition:background .2s}
+  .tsw:hover{border-color:var(--plum)}
+  .tsw:focus-visible{outline:2px solid var(--aub);outline-offset:2px}
+  .tsw[aria-pressed="true"]{border-color:var(--aub);box-shadow:0 0 0 1px var(--aub),0 0 0 4px rgba(219,225,23,.75)}
+  .tsw[aria-pressed="true"] .nm{font-weight:700;color:var(--aub);background:var(--yellow-tint)}
+  .tsw[aria-pressed="true"]::after{content:"✓";position:absolute;top:6px;inset-inline-start:6px;width:22px;height:22px;border-radius:50%;background:var(--aub);color:var(--yellow);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;line-height:1}
 
   .form-fields{display:flex;flex-direction:column;gap:16px;padding-bottom:18px;margin-top:12px}
 
@@ -822,6 +832,16 @@
     return '';
   }
 
+  // Threads (داوەکان) set up by the shop owner arrive with the same products query: they are the rows whose photo link
+  // ends in "#thread=<code>". Their code is INTERNAL — never shown to customers, only added to the WhatsApp order message.
+  const THREAD_TAG = '#thread=';
+  const isThreadRow = (p) => !!p && typeof p.chest_image_url === 'string' && p.chest_image_url.indexOf(THREAD_TAG) >= 0;
+  function threadCode(p) {
+    const t = String((p && p.chest_image_url) || ''); const i = t.indexOf(THREAD_TAG);
+    if (i < 0) return '';
+    try { return cleanCode(decodeURIComponent(t.slice(i + THREAD_TAG.length))); } catch (_) { return ''; }
+  }
+
   function imgUrl(u) {
     let s = String(u || '');
     if (!/^data:/i.test(s)) { const i = s.indexOf('#'); if (i >= 0) s = s.slice(0, i); }   // never use the "#code=…" tail as part of a picture address
@@ -852,9 +872,10 @@
      ===================================================================== */
   const gallery = $('#gallery'), modal = $('#modal'), dialog = $('#dialog'), pills = $('#pills'), qrModal = $('#qrModal'), qrDialog = $('#qrDialog'), qrTab = $('#qrTab');
   let products = [];
+  let shopThreads = [];               // the shop's own threads (photo + name + internal code)
   let activeCat = 'all';
   let current = null;                 // the selected product
-  let sel = null;                     // { sleeves, gems, view, threads[] }
+  let sel = null;                     // { sleeves, gems, view, threads[] (text per slot), picks[] (shop thread per slot, or null) }
   let lastFocus = null;
   let submitting = false;
 
@@ -896,7 +917,9 @@
       $('#retry').addEventListener('click', loadProducts);
       return;
     }
-    products = res.data || [];
+    const rows = res.data || [];
+    products = rows.filter((r) => !isThreadRow(r));      // designs
+    shopThreads = rows.filter(isThreadRow);              // threads
     renderHero();
     if (!products.length) {
       showState('<p>هیچ نەخشێک لە ئێستادا بەردەست نییە — بەم زووانە نوێترین نەخشەکان دادەنرێن</p>');
@@ -994,7 +1017,7 @@
     current = p;
     lastFocus = trigger || null;
     const n = Math.max(1, Math.min(20, parseInt(p.thread_count, 10) || 1));
-    sel = { sleeves: false, gems: false, view: 'chest', threads: Array(n).fill('') };
+    sel = { sleeves: false, gems: false, view: 'chest', threads: Array(n).fill(''), picks: Array(n).fill(null) };
     buildModal();
     modal.classList.add('open');
     modal.setAttribute('aria-hidden', 'false');
@@ -1045,12 +1068,17 @@
         </div>
       </section>` : '';
 
+    // With shop threads set up: every thread slot offers their photos. Without any: the classic colour chips.
+    const useSwatches = shopThreads.length > 0;
+    const swatchHTML = (t) => `<button type="button" class="tsw" data-tid="${esc(t.id)}" aria-pressed="false" aria-label="${esc(t.name)}"><span class="ph"><img src="${esc(imgUrl(t.chest_image_url))}" alt="" loading="lazy" decoding="async"></span><span class="nm">${esc(t.name)}</span></button>`;
     const threadBlocks = sel.threads.map((_, i) => `
       <div class="thread" data-thread="${i}">
         <div class="thread-head"><span class="num">${toKu(i + 1)}</span><b>${threadLabel(i)}</b><span class="picked" data-picked></span></div>
-        <div class="chips">
+        ${useSwatches
+          ? `<div class="swatches">${shopThreads.map(swatchHTML).join('')}</div>`
+          : `<div class="chips">
           ${COLORS.map((c) => `<button type="button" class="chip" data-color="${esc(c.name)}" aria-pressed="false"><i style="background:${c.hex}"></i>${esc(c.name)}</button>`).join('')}
-        </div>
+        </div>`}
         <input class="input" type="text" maxlength="40" placeholder="یان ناوی ڕەنگێکی تر بنووسە…" data-custom aria-label="ڕەنگی ${threadLabel(i)}" autocomplete="off">
         <div class="field-error" role="alert"></div>
       </div>`).join('');
@@ -1084,7 +1112,7 @@
 
               <section class="section">
                 <h3 class="sec-title">ڕەنگی داوەکان</h3>
-                <p class="sec-sub">ئەم نەخشە بە ${toKu(n)} داو دەکرێت — تکایە ڕەنگی داوەکان دیاری بکە:</p>
+                <p class="sec-sub">ئەم نەخشە بە ${toKu(n)} داو دەکرێت — ${useSwatches ? 'بۆ هەر داوێک یەکێک لە داوەکان هەڵبژێرە (یان ناوی ڕەنگێکی تر بنووسە):' : 'تکایە ڕەنگی داوەکان دیاری بکە:'}</p>
                 <div id="threads">${threadBlocks}</div>
               </section>
 
@@ -1144,9 +1172,20 @@
 
     const threads = $('#threads');
     threads.addEventListener('click', (e) => {
+      const sw = e.target.closest('.tsw');
+      if (sw) {                                   // a shop thread (photo): tap = choose, tap again = unchoose
+        const box = sw.closest('.thread'), i = Number(box.dataset.thread);
+        const t = shopThreads.find((x) => String(x.id) === sw.dataset.tid);
+        if (sel.picks[i] && String(sel.picks[i].id) === sw.dataset.tid) { sel.picks[i] = null; sel.threads[i] = ''; }
+        else if (t) { sel.picks[i] = t; sel.threads[i] = t.name; }
+        $('[data-custom]', box).value = '';
+        paintThread(box, i);
+        return;
+      }
       const chip = e.target.closest('.chip');
       if (!chip) return;
       const box = chip.closest('.thread'), i = Number(box.dataset.thread);
+      sel.picks[i] = null;
       sel.threads[i] = chip.dataset.color;
       $('[data-custom]', box).value = '';
       paintThread(box, i);
@@ -1155,6 +1194,7 @@
       const inp = e.target.closest('[data-custom]');
       if (!inp) return;
       const box = inp.closest('.thread'), i = Number(box.dataset.thread);
+      sel.picks[i] = null;
       sel.threads[i] = inp.value.trim();
       paintThread(box, i);
     });
@@ -1165,8 +1205,9 @@
   }
 
   function paintThread(box, i) {
-    const val = sel.threads[i] || '';
-    $$('.chip', box).forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.color === val)));
+    const val = sel.threads[i] || '', pick = sel.picks[i];
+    $$('.chip', box).forEach((c) => c.setAttribute('aria-pressed', String(!pick && c.dataset.color === val)));
+    $$('.tsw', box).forEach((b) => b.setAttribute('aria-pressed', String(!!pick && b.dataset.tid === String(pick.id))));
     $('[data-picked]', box).textContent = val ? `✓ ${val}` : '';
     if (val) { box.classList.remove('invalid'); $('.field-error', box).textContent = ''; }
   }
@@ -1210,6 +1251,7 @@
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
   modal.addEventListener('mousedown', (e) => { if (e.target === modal) closeModal(); });
+  dialog.addEventListener('error', (e) => { if (e.target.tagName === 'IMG' && e.target.closest('.tsw')) e.target.style.visibility = 'hidden'; }, true);
 
   /* =====================================================================
      Validation + order submission
@@ -1271,8 +1313,15 @@
     if (p.has_gems_option) {
       L.push(`نقێم: ${sel.gems ? (Number(p.gems_price) > 0 ? `بەڵێ (+${fmtIQD(p.gems_price)})` : 'بەڵێ (نرخەکەی بە جیا دیاری دەکرێت)') : 'نەخێر'}`);
     }
-    L.push('', 'ڕەنگی داوەکان:');
-    sel.threads.forEach((c, i) => L.push(`- ${threadLabel(i)}: ${c.trim()}`));
+    // Every chosen shop thread goes in with its own code; a typed colour goes in as typed.
+    const threadText = (i) => {
+      const t = sel.picks[i];
+      if (!t) return sel.threads[i].trim();
+      const code = threadCode(t);
+      return code ? `${t.name} (کۆدی داو: ${code})` : t.name;
+    };
+    L.push('', shopThreads.length ? 'داوە هەڵبژێردراوەکان:' : 'ڕەنگی داوەکان:');
+    sel.threads.forEach((c, i) => L.push(`- ${threadLabel(i)}: ${threadText(i)}`));
     if (d.notes) L.push('', `تێبینی: ${d.notes}`);
     L.push('', `کۆی گشتی: ${fmtIQD(total)}`);
     return L.join('\n');
@@ -1314,7 +1363,12 @@
       product_name: p.name,
       wants_sleeves: !!(p.has_sleeves && sel.sleeves),
       wants_gems: !!(p.has_gems_option && sel.gems),
-      thread_colors: sel.threads.map((c) => c.trim()),
+      thread_colors: sel.threads.map((c, i) => {
+        const t = sel.picks[i];
+        if (!t) return c.trim();
+        const code = threadCode(t);
+        return code ? { color: t.name, code } : t.name;     // the shop sees the thread code on the order card
+      }),
       notes: d.notes || null,
       total_price: total
     };
