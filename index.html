@@ -74,6 +74,8 @@
   .nav{display:flex;gap:2px;margin-inline:auto}
   .nav a{padding:8px 16px;color:rgba(248,239,222,.88);text-decoration:none;font-size:14.5px;font-weight:500;border-radius:999px;transition:color .2s,background-color .2s}
   .nav a:hover{color:var(--yellow);background:rgba(248,239,222,.08)}
+  .nav .nav-btn{padding:8px 16px;margin:0;border:0;background:none;color:rgba(248,239,222,.88);font:inherit;font-size:14.5px;font-weight:500;letter-spacing:.04em;line-height:inherit;border-radius:999px;cursor:pointer;transition:color .2s,background-color .2s}
+  .nav .nav-btn:hover,.nav .nav-btn[aria-expanded="true"]{color:var(--yellow);background:rgba(248,239,222,.08)}
   .wa-head{gap:10px;flex:none}
   .wa-head .ph{font-weight:500;font-size:13px;opacity:.8;padding-inline-start:10px;border-inline-start:1px solid rgba(36,11,23,.3);direction:ltr;unicode-bidi:isolate}
   @media(max-width:859px){
@@ -81,7 +83,7 @@
     .brand{margin-inline-end:auto}
     .brand-sub{display:none}
     .nav{order:3;width:100%;margin:0;justify-content:center;border-top:1px solid rgba(248,239,222,.12);padding-block:4px 6px}
-    .nav a{padding:6px 14px;font-size:14px}
+    .nav a,.nav .nav-btn{padding:6px 14px;font-size:14px}
     .wa-head .ph{display:none}
     .crest{--d:40px}
   }
@@ -291,6 +293,21 @@
   .close{position:absolute;top:12px;inset-inline-end:12px;z-index:6;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:rgba(255,251,242,.96);cursor:pointer;font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;color:var(--aub);transition:background .2s,border-color .2s,color .2s}
   .close:hover{background:var(--aub);color:var(--yellow);border-color:var(--aub)}
 
+  /* ---------- QR dialog (nothing of it exists in the page until the QR tab is opened) ---------- */
+  .qr-modal{position:fixed;inset:0;z-index:110;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(36,11,23,.66);opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s linear .25s}
+  .qr-modal.open{opacity:1;visibility:visible;transition:opacity .25s ease,visibility 0s}
+  .qr-dialog{position:relative;width:100%;max-width:400px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;background:var(--linen),var(--cream);border-top:3px solid var(--yellow);border-radius:14px;padding:34px 24px 26px;text-align:center;outline:none;box-shadow:0 30px 60px -20px rgba(36,11,23,.7);transform:translateY(16px) scale(.98);transition:transform .3s cubic-bezier(.2,.75,.2,1)}
+  .qr-modal.open .qr-dialog{transform:none}
+  .qr-title{font-size:21px;font-weight:700;line-height:1.5;color:var(--aub)}
+  .qr-sub{margin:2px 0 18px;font-size:14.5px;color:var(--muted)}
+  .qr-frame{width:min(100%,292px);margin:0 auto 14px;padding:14px;background:#fff;border:1px solid var(--line);outline:1px dashed rgba(82,29,54,.32);outline-offset:-7px;box-shadow:0 12px 26px -16px rgba(36,11,23,.55)}
+  .qr-frame img{display:block;width:100%;height:auto;aspect-ratio:1/1}
+  .qr-url{margin:0 0 16px;direction:ltr;unicode-bidi:isolate;font-size:13.5px;font-weight:600;letter-spacing:.01em;color:var(--aub);overflow-wrap:anywhere}
+  .qr-dialog .btn{width:100%}
+  .qr-note{min-height:1.7em;margin-top:10px;font-size:13px;font-weight:500;color:var(--plum)}
+  .qr-hint{display:none;margin-top:4px;font-size:12.5px;color:var(--muted)}
+  @media (hover:none){.qr-hint{display:block}}
+
   .gallery{position:relative;background:var(--sand);padding:16px 16px 0}
   .gallery .frame{padding:12px}
   .gallery-main{display:block;aspect-ratio:4/5;max-height:58vh;margin-inline:auto;overflow:hidden;background:var(--plum)}
@@ -403,6 +420,7 @@
       <a href="#catalog">نەخشەکان</a>
       <a href="#steps">هەنگاوەکان</a>
       <a href="#contact">پەیوەندی</a>
+      <button type="button" class="nav-btn" id="qrTab" aria-haspopup="dialog" aria-controls="qrModal" aria-expanded="false">QR</button>
     </nav>
     <a class="btn btn-gold btn-sm wa-link wa-head" href="https://wa.me/9647511983857" target="_blank" rel="noopener">
       <span>واتساپ</span><span class="ph" data-phone dir="ltr">+964 751 198 3857</span>
@@ -512,9 +530,213 @@
   <div class="dialog" id="dialog" role="dialog" aria-modal="true" aria-label="هەڵبژاردن و داواکاری" tabindex="-1"></div>
 </div>
 
+<!-- QR dialog: empty and hidden until the QR tab in the header is used -->
+<div class="qr-modal" id="qrModal" aria-hidden="true">
+  <div class="qr-dialog" id="qrDialog" role="dialog" aria-modal="true" aria-label="QR کۆدی وێبسایت" tabindex="-1"></div>
+</div>
+
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
+<script>
+/* Small QR Code encoder: byte mode, versions 1-10, error correction L/M/Q/H.
+   Written from the QR Code specification (ISO/IEC 18004); the overall structure follows the approach of
+   Project Nayuki's MIT-licensed QR Code generator. No network, no dependencies. */
+(function (root) {
+  'use strict';
+  var ECC_PER_BLOCK = [[0, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18], [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26], [0, 13, 22, 18, 26, 18, 24, 18, 22, 20, 24], [0, 17, 28, 22, 16, 22, 28, 26, 26, 24, 28]];
+  var NUM_BLOCKS = [[0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4], [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5], [0, 1, 1, 2, 2, 4, 4, 6, 6, 8, 8], [0, 1, 1, 2, 4, 4, 4, 5, 6, 8, 8]];
+  var LEVELS = { L: 0, M: 1, Q: 2, H: 3 };
+  var FORMAT_BITS = [1, 0, 3, 2];
+  var MAX_VERSION = 10;
+
+  function rawModules(ver) {
+    var n = (16 * ver + 128) * ver + 64;
+    if (ver >= 2) { var a = Math.floor(ver / 7) + 2; n -= (25 * a - 10) * a - 55; if (ver >= 7) n -= 36; }
+    return n;
+  }
+  function dataCodewords(ver, lvl) { return Math.floor(rawModules(ver) / 8) - ECC_PER_BLOCK[lvl][ver] * NUM_BLOCKS[lvl][ver]; }
+
+  function toUtf8(str) {
+    if (typeof TextEncoder !== 'undefined') return Array.prototype.slice.call(new TextEncoder().encode(str));
+    var s = unescape(encodeURIComponent(str)), out = [];
+    for (var i = 0; i < s.length; i++) out.push(s.charCodeAt(i));
+    return out;
+  }
+
+  /* ---- Reed-Solomon over GF(2^8), polynomial 0x11D ---- */
+  function gfMul(x, y) {
+    var z = 0;
+    for (var i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; }
+    return z;
+  }
+  function rsDivisor(degree) {
+    var r = [], i, j, root = 1;
+    for (i = 0; i < degree - 1; i++) r.push(0);
+    r.push(1);
+    for (i = 0; i < degree; i++) {
+      for (j = 0; j < r.length; j++) { r[j] = gfMul(r[j], root); if (j + 1 < r.length) r[j] ^= r[j + 1]; }
+      root = gfMul(root, 2);
+    }
+    return r;
+  }
+  function rsRemainder(data, div) {
+    var r = div.map(function () { return 0; });
+    data.forEach(function (b) {
+      var f = b ^ r.shift();
+      r.push(0);
+      div.forEach(function (c, i) { r[i] ^= gfMul(c, f); });
+    });
+    return r;
+  }
+  function withEcc(data, ver, lvl) {
+    var nb = NUM_BLOCKS[lvl][ver], eccLen = ECC_PER_BLOCK[lvl][ver], raw = Math.floor(rawModules(ver) / 8);
+    var shortCount = nb - raw % nb, shortLen = Math.floor(raw / nb), blocks = [], div = rsDivisor(eccLen), k = 0, i;
+    for (i = 0; i < nb; i++) {
+      var len = shortLen - eccLen + (i < shortCount ? 0 : 1), dat = data.slice(k, k + len);
+      k += len;
+      var ecc = rsRemainder(dat, div);
+      if (i < shortCount) dat.push(0);
+      blocks.push(dat.concat(ecc));
+    }
+    var out = [];
+    for (i = 0; i < blocks[0].length; i++) {
+      blocks.forEach(function (blk, j) { if (i !== shortLen - eccLen || j >= shortCount) out.push(blk[i]); });
+    }
+    return out;
+  }
+
+  function alignPositions(ver) {
+    if (ver === 1) return [];
+    var n = Math.floor(ver / 7) + 2, step = Math.ceil((ver * 4 + 4) / (n * 2 - 2)) * 2, r = [6];
+    for (var pos = ver * 4 + 10; r.length < n; pos -= step) r.splice(1, 0, pos);
+    return r;
+  }
+
+  function penalty(m, size) {
+    var score = 0, x, y, dark = 0, rows = [], cols = [];
+    for (y = 0; y < size; y++) {
+      var rs = '', cs = '';
+      for (x = 0; x < size; x++) { rs += m[y][x] ? '1' : '0'; cs += m[x][y] ? '1' : '0'; if (m[y][x]) dark++; }
+      rows.push(rs); cols.push(cs);
+    }
+    rows.concat(cols).forEach(function (line) {
+      var run = 1, i;
+      for (i = 1; i <= line.length; i++) {
+        if (i < line.length && line[i] === line[i - 1]) run++;
+        else { if (run >= 5) score += 3 + (run - 5); run = 1; }
+      }
+      var f = 0, p;
+      for (p = line.indexOf('10111010000'); p >= 0; p = line.indexOf('10111010000', p + 1)) f++;
+      for (p = line.indexOf('00001011101'); p >= 0; p = line.indexOf('00001011101', p + 1)) f++;
+      score += f * 40;
+    });
+    for (y = 0; y < size - 1; y++) for (x = 0; x < size - 1; x++) {
+      var c = m[y][x]; if (c === m[y][x + 1] && c === m[y + 1][x] && c === m[y + 1][x + 1]) score += 3;
+    }
+    var total = size * size, k = Math.ceil(Math.abs(dark * 20 - total * 10) / total) - 1;
+    return score + (k > 0 ? k * 10 : 0);
+  }
+
+  function encode(text, level) {
+    var lvl = LEVELS[level || 'M'];
+    if (lvl === undefined) throw new Error('Unknown error correction level');
+    var bytes = toUtf8(String(text)), ver;
+    for (ver = 1; ; ver++) {
+      if (ver > MAX_VERSION) throw new RangeError('Text is too long for this QR encoder');
+      if (4 + (ver <= 9 ? 8 : 16) + bytes.length * 8 <= dataCodewords(ver, lvl) * 8) break;
+    }
+    var bits = [];
+    function push(v, n) { for (var i = n - 1; i >= 0; i--) bits.push((v >>> i) & 1); }
+    push(4, 4); push(bytes.length, ver <= 9 ? 8 : 16);
+    bytes.forEach(function (b) { push(b, 8); });
+    var capBits = dataCodewords(ver, lvl) * 8;
+    push(0, Math.min(4, capBits - bits.length));
+    push(0, (8 - bits.length % 8) % 8);
+    for (var pad = 0xEC; bits.length < capBits; pad ^= 0xEC ^ 0x11) push(pad, 8);
+    var data = [], i;
+    for (i = 0; i < bits.length / 8; i++) data.push(0);
+    bits.forEach(function (b, j) { data[j >>> 3] |= b << (7 - (j & 7)); });
+    var words = withEcc(data, ver, lvl);
+
+    var size = ver * 4 + 17, m = [], fn = [], x, y;
+    for (y = 0; y < size; y++) { m.push([]); fn.push([]); for (x = 0; x < size; x++) { m[y].push(false); fn[y].push(false); } }
+    function setFn(px, py, dark) { m[py][px] = !!dark; fn[py][px] = true; }
+
+    for (i = 0; i < size; i++) { setFn(6, i, i % 2 === 0); setFn(i, 6, i % 2 === 0); }
+    function finder(cx, cy) {
+      for (var dy = -4; dy <= 4; dy++) for (var dx = -4; dx <= 4; dx++) {
+        var d = Math.max(Math.abs(dx), Math.abs(dy)), xx = cx + dx, yy = cy + dy;
+        if (xx >= 0 && xx < size && yy >= 0 && yy < size) setFn(xx, yy, d !== 2 && d !== 4);
+      }
+    }
+    finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+    var ap = alignPositions(ver), last = ap.length - 1;
+    ap.forEach(function (ay, a) {
+      ap.forEach(function (ax, b) {
+        if ((a === 0 && b === 0) || (a === 0 && b === last) || (a === last && b === 0)) return;
+        for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++) setFn(ax + dx, ay + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+      });
+    });
+    function formatBits(mask) {
+      var d = (FORMAT_BITS[lvl] << 3) | mask, rem = d, k;
+      for (k = 0; k < 10; k++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+      var b = ((d << 10) | rem) ^ 0x5412;
+      function bit(n) { return ((b >>> n) & 1) !== 0; }
+      for (k = 0; k <= 5; k++) setFn(8, k, bit(k));
+      setFn(8, 7, bit(6)); setFn(8, 8, bit(7)); setFn(7, 8, bit(8));
+      for (k = 9; k < 15; k++) setFn(14 - k, 8, bit(k));
+      for (k = 0; k < 8; k++) setFn(size - 1 - k, 8, bit(k));
+      for (k = 8; k < 15; k++) setFn(8, size - 15 + k, bit(k));
+      setFn(8, size - 8, true);
+    }
+    formatBits(0);
+    if (ver >= 7) {
+      var vr = ver, k;
+      for (k = 0; k < 12; k++) vr = (vr << 1) ^ ((vr >>> 11) * 0x1F25);
+      var vb = (ver << 12) | vr;
+      for (k = 0; k < 18; k++) { var dk = ((vb >>> k) & 1) !== 0, a = size - 11 + k % 3, b = Math.floor(k / 3); setFn(a, b, dk); setFn(b, a, dk); }
+    }
+
+    var bi = 0, right, vert, j, upward;
+    for (right = size - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (vert = 0; vert < size; vert++) for (j = 0; j < 2; j++) {
+        x = right - j; upward = ((right + 1) & 2) === 0; y = upward ? size - 1 - vert : vert;
+        if (!fn[y][x] && bi < words.length * 8) { m[y][x] = ((words[bi >>> 3] >>> (7 - (bi & 7))) & 1) !== 0; bi++; }
+      }
+    }
+    function applyMask(mask) {
+      for (var yy = 0; yy < size; yy++) for (var xx = 0; xx < size; xx++) {
+        var inv;
+        switch (mask) {
+          case 0: inv = (xx + yy) % 2 === 0; break;
+          case 1: inv = yy % 2 === 0; break;
+          case 2: inv = xx % 3 === 0; break;
+          case 3: inv = (xx + yy) % 3 === 0; break;
+          case 4: inv = (Math.floor(xx / 3) + Math.floor(yy / 2)) % 2 === 0; break;
+          case 5: inv = xx * yy % 2 + xx * yy % 3 === 0; break;
+          case 6: inv = (xx * yy % 2 + xx * yy % 3) % 2 === 0; break;
+          default: inv = ((xx + yy) % 2 + xx * yy % 3) % 2 === 0;
+        }
+        if (!fn[yy][xx] && inv) m[yy][xx] = !m[yy][xx];
+      }
+    }
+    var best = 0, bestScore = Infinity, mk;
+    for (mk = 0; mk < 8; mk++) {
+      applyMask(mk); formatBits(mk);
+      var sc = penalty(m, size);
+      if (sc < bestScore) { bestScore = sc; best = mk; }
+      applyMask(mk);
+    }
+    applyMask(best); formatBits(best);
+    return { size: size, version: ver, mask: best, modules: m };
+  }
+
+  root.TinyQR = { encode: encode };
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.TinyQR;
+})(typeof window !== 'undefined' ? window : this);
+</script>
 <script>
 (function () {
   'use strict';
@@ -628,7 +850,7 @@
   /* =====================================================================
      State + static texts
      ===================================================================== */
-  const gallery = $('#gallery'), modal = $('#modal'), dialog = $('#dialog'), pills = $('#pills');
+  const gallery = $('#gallery'), modal = $('#modal'), dialog = $('#dialog'), pills = $('#pills'), qrModal = $('#qrModal'), qrDialog = $('#qrDialog'), qrTab = $('#qrTab');
   let products = [];
   let activeCat = 'all';
   let current = null;                 // the selected product
@@ -975,7 +1197,7 @@
   }
 
   /* ---- scroll lock + keyboard: Esc closes the drawer, Tab stays inside it ---- */
-  const syncLock = () => document.body.classList.toggle('no-scroll', modal.classList.contains('open'));
+  const syncLock = () => document.body.classList.toggle('no-scroll', modal.classList.contains('open') || qrModal.classList.contains('open'));
   document.addEventListener('keydown', (e) => {
     if (!modal.classList.contains('open')) return;
     if (e.key === 'Escape') { closeModal(); return; }
@@ -1141,6 +1363,108 @@
     if (grid) grid.scrollTop = 0;
     if (panel) panel.scrollTop = 0;
   }
+
+  /* =====================================================================
+     QR tab: a dialog with a QR code for the website, with a PNG download.
+     Nothing of it is in the page until the tab is opened; the code is made in the browser (no network).
+     ===================================================================== */
+  const QR_URL = 'https://eram-tailoring.netlify.app';
+  const QR_FILE = 'eram-tailoring-qr.png';
+  const QR_INK = '#240B17', QR_PAPER = '#FFFFFF';
+  const QR_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
+  let qrReady = null;   // { dataUrl, blob, px } once it has been made
+
+  function dataUrlToBlob(u) {
+    const bin = atob(u.split(',')[1]), a = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+    return new Blob([a], { type: 'image/png' });
+  }
+  // High-contrast square PNG: whole pixels per module and the required 4-module quiet zone, so it scans from a phone or a print.
+  function qrBuild() {
+    const q = window.TinyQR.encode(QR_URL, 'M');
+    const quiet = 4, total = q.size + quiet * 2, scale = Math.max(2, Math.floor(1200 / total)), px = total * scale;
+    const c = document.createElement('canvas'); c.width = c.height = px;
+    const g = c.getContext('2d');
+    g.fillStyle = QR_PAPER; g.fillRect(0, 0, px, px);
+    g.fillStyle = QR_INK;
+    q.modules.forEach((row, y) => row.forEach((on, x) => { if (on) g.fillRect((x + quiet) * scale, (y + quiet) * scale, scale, scale); }));
+    const dataUrl = c.toDataURL('image/png');
+    return { dataUrl, blob: dataUrlToBlob(dataUrl), px };
+  }
+
+  function qrHTML(res) {
+    return `
+      <button type="button" class="close" id="qrClose" aria-label="داخستن">✕</button>
+      <h2 class="qr-title">QRی وێبسایت</h2>
+      <p class="qr-sub">سکان بکە بۆ کردنەوەی وێبسایت</p>
+      ${res ? `<div class="qr-frame"><img id="qrImg" src="${res.dataUrl}" width="${res.px}" height="${res.px}" alt="QR کۆد بۆ ${QR_URL}"></div>` : ''}
+      <p class="qr-url" dir="ltr">${QR_URL}</p>
+      ${res ? `
+      <button type="button" class="btn btn-gold" id="qrDownload">داگرتنی QR وەک وێنە</button>
+      <p class="qr-note" id="qrNote" role="status" aria-live="polite"></p>
+      <p class="qr-hint">بۆ پاشەکەوتکردن دەتوانیت پەنجەت بەسەر وێنەی QR ڕابگریت.</p>`
+      : `<p class="qr-note">نەتوانرا QR دروست بکرێت. تکایە ئەم لینکە بەکاربهێنە.</p>`}`;
+  }
+
+  function openQr() {
+    if (qrModal.classList.contains('open')) return;
+    if (!qrReady) { try { qrReady = qrBuild(); } catch (_) { qrReady = null; } }
+    qrDialog.innerHTML = qrHTML(qrReady);
+    qrModal.classList.add('open');
+    qrModal.setAttribute('aria-hidden', 'false');
+    qrTab.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('no-scroll');
+    qrDialog.focus({ preventScroll: true });
+  }
+  function closeQr() {
+    qrModal.classList.remove('open');
+    qrModal.setAttribute('aria-hidden', 'true');
+    qrTab.setAttribute('aria-expanded', 'false');
+    syncLock();
+    setTimeout(() => { if (!qrModal.classList.contains('open')) qrDialog.innerHTML = ''; }, 350);   // nothing of it stays in the page
+    qrTab.focus({ preventScroll: true });
+  }
+  const qrNote = (msg) => { const n = $('#qrNote'); if (n) n.textContent = msg; };
+
+  // iPhone/iPad: the share sheet has «Save Image» (→ Photos). Everywhere else: a normal file download.
+  async function saveQr() {
+    const res = qrReady;
+    if (!res) return;
+    if (QR_IOS && typeof File === 'function' && navigator.share && navigator.canShare) {
+      const file = new File([res.blob], QR_FILE, { type: 'image/png' });
+      if (navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file], title: ACTIVE_SHOP_NAME }); qrNote('✓ وێنەی QR ئامادەیە بۆ پاشەکەوتکردن'); return; }
+        catch (err) { if (err && err.name === 'AbortError') return; /* any other problem: download instead */ }
+      }
+    }
+    const url = URL.createObjectURL(res.blob), a = document.createElement('a');
+    if (!('download' in a)) {
+      window.open(url, '_blank');
+      qrNote('وێنەکە لە پەنجەرەیەکی نوێ کرایەوە — پەنجە بەسەریدا ڕابگرە و پاشەکەوتی بکە.');
+      return;
+    }
+    a.href = url; a.download = QR_FILE; a.rel = 'noopener'; a.hidden = true;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    qrNote('✓ وێنەی QR دابەزێندرا (' + QR_FILE + ')');
+  }
+
+  qrTab.addEventListener('click', openQr);
+  qrDialog.addEventListener('click', (e) => {
+    if (e.target.closest('#qrClose')) closeQr();
+    else if (e.target.closest('#qrDownload')) saveQr();
+  });
+  qrModal.addEventListener('mousedown', (e) => { if (e.target === qrModal) closeQr(); });
+  document.addEventListener('keydown', (e) => {
+    if (!qrModal.classList.contains('open')) return;
+    if (e.key === 'Escape') { closeQr(); return; }
+    if (e.key !== 'Tab') return;
+    const f = $$('button:not([disabled])', qrDialog);
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && (document.activeElement === first || document.activeElement === qrDialog)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
 
   /* =====================================================================
      Go
